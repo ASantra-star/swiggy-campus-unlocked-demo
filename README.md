@@ -30,3 +30,11 @@ npm run dev
 1. Push this folder to a GitHub repo and import it in Vercel (framework preset: Other).
 2. `vercel.json` already sets the install and build commands (`NITRO_PRESET=vercel npm run build`). No environment variables are needed.
 3. Deploy. All state lives in the browser (localStorage), so there is no database to configure.
+
+## Food photos
+
+Restaurant cards use `public/img/<name>.jpg` (snacks, biryani, pizza, chinese, dessert, bowl). If a photo is missing, the app falls back to the bundled `<name>.svg` illustration. To restore the original photos, run `sh scripts/download-food-photos.sh`, or save your own JPEGs under those names, then commit and redeploy.
+
+## Delivery map
+
+The live map uses Leaflet with CARTO / OpenStreetMap tiles (internet access needed for the tiles; attribution is shown on the map). The rider's movement is simulated along the route between the pickup points and CampusDrop. Coordinates for XLRI Delhi-NCR are approximate and the pickup points are illustrative.

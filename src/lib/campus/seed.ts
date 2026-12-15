@@ -60,7 +60,7 @@ export const RESTAURANTS: Restaurant[] = [
     name: "Chai Adda Express",
     cuisine: "Street food · Snacks · Beverages",
     rating: 4.3,
-    image: "/img/snacks.svg",
+    image: "/img/snacks.jpg",
     etaLabel: "Batch window",
     primaryCategory: "Snacks",
     menu: [
@@ -77,7 +77,7 @@ export const RESTAURANTS: Restaurant[] = [
     name: "Biryani Baithak",
     cuisine: "Biryani · Mughlai",
     rating: 4.4,
-    image: "/img/biryani.svg",
+    image: "/img/biryani.jpg",
     etaLabel: "Batch window",
     primaryCategory: "Biryani",
     menu: [
@@ -93,7 +93,7 @@ export const RESTAURANTS: Restaurant[] = [
     name: "Slice Republic",
     cuisine: "Pizza · Fast food",
     rating: 4.1,
-    image: "/img/pizza.svg",
+    image: "/img/pizza.jpg",
     etaLabel: "Batch window",
     primaryCategory: "Pizza",
     menu: [
@@ -109,7 +109,7 @@ export const RESTAURANTS: Restaurant[] = [
     name: "Wok Street",
     cuisine: "Indo-Chinese",
     rating: 4.0,
-    image: "/img/chinese.svg",
+    image: "/img/chinese.jpg",
     etaLabel: "Batch window",
     primaryCategory: "Chinese",
     menu: [
@@ -125,7 +125,7 @@ export const RESTAURANTS: Restaurant[] = [
     name: "Sugar Rush Desserts",
     cuisine: "Desserts · Bakery",
     rating: 4.5,
-    image: "/img/dessert.svg",
+    image: "/img/dessert.jpg",
     etaLabel: "Batch window",
     primaryCategory: "Desserts",
     menu: [
@@ -139,7 +139,7 @@ export const RESTAURANTS: Restaurant[] = [
     name: "The Good Bowl",
     cuisine: "Healthy · North Indian",
     rating: 4.2,
-    image: "/img/bowl.svg",
+    image: "/img/bowl.jpg",
     etaLabel: "Batch window",
     primaryCategory: "Healthy",
     menu: [

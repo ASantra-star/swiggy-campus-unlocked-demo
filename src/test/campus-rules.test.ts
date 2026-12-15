@@ -30,6 +30,20 @@ describe("quick order", () => {
   });
 });
 
+describe("assistant", () => {
+  it("finds vegetarian snacks under budget for the evening window", async () => {
+    const { assist } = await import("@/lib/campus/assistant");
+    const r = assist(seedState(), "veg snacks under ₹100 for evening");
+    expect(r.suggestions.length).toBeGreaterThan(0);
+    expect(r.suggestions.every((s) => s.item.veg && s.item.price <= 100)).toBe(true);
+    expect(r.calls.map((c) => c.tool)).toContain("search_restaurants");
+  });
+  it("answers batch questions", async () => {
+    const { assist } = await import("@/lib/campus/assistant");
+    expect(assist(seedState(), "how full is the evening batch?").text).toContain("12 of 20");
+  });
+});
+
 describe("eligibility", () => {
   it("counts a placed order and reverses it on cancel", () => {
     let s = seedState();

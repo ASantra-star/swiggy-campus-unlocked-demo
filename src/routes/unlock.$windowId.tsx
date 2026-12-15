@@ -5,7 +5,9 @@ import { BatchTracker } from "@/components/campus/BatchTracker";
 import { DemoTag, PageHeader, rupee } from "@/components/campus/bits";
 import { MenuBrowser, RestaurantHeader } from "@/components/campus/Menu";
 import { DecisionPanel } from "@/components/campus/panels";
+import { DeliveryMap } from "@/components/campus/DeliveryMap";
 import { QuickOrder } from "@/components/campus/QuickOrder";
+import { ImpactCard, WindowHighlights, WindowTimeline } from "@/components/campus/WindowExtras";
 import { Button } from "@/components/ui/button";
 import { batchView } from "@/lib/campus/engine";
 import { pageHead } from "@/lib/campus/head";
@@ -51,6 +53,10 @@ function WindowPage() {
         <DecisionPanel windowId={windowId} />
       </div>
       <QuickOrder windowId={windowId} />
+      <WindowTimeline windowId={windowId} />
+      {v.window.fulfilmentStage >= 5 && <DeliveryMap windowId={windowId} />}
+      <WindowHighlights windowId={windowId} />
+      <ImpactCard windowId={windowId} />
       <section id="menu" className="scroll-mt-20">
         <div className="mb-3 flex flex-wrap items-center gap-2"><h2 className="text-xl font-extrabold">Curated menu for this window</h2><DemoTag>Fictional merchants</DemoTag></div>
         <div className="mb-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Restaurants">

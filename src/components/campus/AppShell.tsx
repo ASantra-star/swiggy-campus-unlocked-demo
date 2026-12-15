@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
-  Brain, Home, Lightbulb, LayoutGrid, MapPin, Package, Receipt, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, User, UtensilsCrossed, Unlock, Wine,
+  Brain, ChefHat, Home, MessageCircle, Lightbulb, LayoutGrid, MapPin, Package, Receipt, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, User, UtensilsCrossed, Unlock, Wine,
 } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cartTotals } from "@/lib/campus/ops";
@@ -9,16 +9,18 @@ import { useCampus } from "@/lib/campus/store";
 import { cn } from "@/lib/utils";
 import { BatchTracker } from "./BatchTracker";
 
-type To = "/" | "/food" | "/instamart" | "/dineout" | "/unlock" | "/messmate" | "/cravesignal" | "/intelligence" | "/campusdrop" | "/orders" | "/account" | "/ops" | "/cart";
+type To = "/" | "/kitchen" | "/assistant" | "/food" | "/instamart" | "/dineout" | "/unlock" | "/messmate" | "/cravesignal" | "/intelligence" | "/campusdrop" | "/orders" | "/account" | "/ops" | "/cart";
 export const NAV: { to: To; label: string; icon: typeof Home; group: "swiggy" | "campus" | "me" }[] = [
   { to: "/", label: "Home", icon: Home, group: "swiggy" },
   { to: "/food", label: "Food", icon: UtensilsCrossed, group: "swiggy" },
   { to: "/instamart", label: "Instamart", icon: ShoppingBag, group: "swiggy" },
   { to: "/dineout", label: "Dineout", icon: Wine, group: "swiggy" },
+  { to: "/assistant", label: "Ask Swiggy", icon: MessageCircle, group: "swiggy" },
   { to: "/unlock", label: "Campus Unlock", icon: Unlock, group: "campus" },
   { to: "/messmate", label: "MessMate", icon: Brain, group: "campus" },
   { to: "/cravesignal", label: "CraveSignal", icon: Lightbulb, group: "campus" },
   { to: "/intelligence", label: "Campus Intelligence", icon: Sparkles, group: "campus" },
+  { to: "/kitchen", label: "Kitchen board", icon: ChefHat, group: "campus" },
   { to: "/campusdrop", label: "CampusDrop", icon: Package, group: "campus" },
   { to: "/orders", label: "Orders", icon: Receipt, group: "me" },
   { to: "/account", label: "Account", icon: User, group: "me" },

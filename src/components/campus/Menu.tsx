@@ -6,7 +6,7 @@ import * as ops from "@/lib/campus/ops";
 import { useCampus } from "@/lib/campus/store";
 import type { Restaurant } from "@/lib/campus/types";
 import { cn } from "@/lib/utils";
-import { DemoTag, VegMark, rupee, useLabels } from "./bits";
+import { DemoTag, FoodImg, VegMark, rupee, useLabels } from "./bits";
 
 export function QtyControl({ itemId }: { itemId: string }) {
   const { state, run } = useCampus();
@@ -31,7 +31,7 @@ export function RestaurantHeader({ r }: { r: Restaurant }) {
   const labels = useLabels();
   return (
     <div className="card-surface overflow-hidden sm:flex">
-      <img src={r.image} alt={`${r.name} dishes`} className="aspect-[16/9] w-full object-cover sm:aspect-auto sm:w-56" width={448} height={336} />
+      <FoodImg src={r.image} alt={`${r.name} dishes`} className="aspect-[16/9] w-full object-cover sm:aspect-auto sm:w-56" width={448} height={336} />
       <div className="min-w-0 p-4">
         <h2 className="text-xl font-extrabold">{r.name}</h2>
         <p className="text-sm text-muted-foreground">{r.cuisine}</p>

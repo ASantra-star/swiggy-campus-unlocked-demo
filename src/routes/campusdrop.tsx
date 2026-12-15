@@ -3,6 +3,7 @@ import { MapPin, PackageCheck, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { BatchTracker } from "@/components/campus/BatchTracker";
+import { DeliveryMap } from "@/components/campus/DeliveryMap";
 import { DemoTag, Explainer, PageHeader, Pill } from "@/components/campus/bits";
 import { Journey } from "@/components/campus/Journey";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ function Drop() {
         </section>
         <div className="space-y-4 lg:col-span-2">
           <BatchTracker windowId={windowId} />
+          <DeliveryMap windowId={windowId} />
           <section className="card-surface p-4">
             <h2 className="mb-2 font-bold">Fulfilment flow</h2>
             <ol className="mb-3 grid gap-1 text-sm sm:grid-cols-2">

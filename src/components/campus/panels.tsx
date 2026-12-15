@@ -73,7 +73,9 @@ export function DecisionPanel({ windowId }: { windowId: string }) {
       </ul>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Button asChild variant="secondary" className="min-h-11"><a href="#menu"><UtensilsCrossed />View menu</a></Button>
-        <Button asChild className="min-h-11" disabled={!v.canOrder}><Link to="/cart"><ShoppingCart />Place order</Link></Button>
+        {ops.cartTotals(state).count > 0
+          ? <Button asChild className="min-h-11" disabled={!v.canOrder}><Link to="/cart"><ShoppingCart />Checkout ({ops.cartTotals(state).count})</Link></Button>
+          : <Button asChild className="min-h-11" disabled={!v.canOrder}><a href="#quick-order"><ShoppingCart />Order now</a></Button>}
         <Button variant="outline" className="min-h-11" onClick={share}><Share2 />Share window</Button>
         <Button variant="outline" className="min-h-11" disabled={notified} onClick={() => run((s) => ops.notifyMe(s, windowId), "We'll notify you about the next window. This is not an order.")}>
           <Bell />{notified ? "Notification set" : "Notify me"}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BatchTracker } from "@/components/campus/BatchTracker";
 import { DemoTag, Explainer, Pill, StatusBadge, rupee } from "@/components/campus/bits";
 import { QuickOrder } from "@/components/campus/QuickOrder";
+import { ReorderStrip } from "@/components/campus/ReorderStrip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { batchView, countBy, filterHistory, recommend } from "@/lib/campus/engine";
@@ -47,6 +48,7 @@ function Home() {
       </section>
 
       <QuickOrder windowId={state.selectedWindowId} />
+      <ReorderStrip />
 
       <section aria-label="Delivery windows">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

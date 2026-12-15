@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Zap } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import * as ops from "@/lib/campus/ops";
 import { RESTAURANTS } from "@/lib/campus/seed";
 import { useCampus } from "@/lib/campus/store";
 import { cn } from "@/lib/utils";
-import { DemoTag, VegMark, rupee } from "./bits";
+import { DemoTag, FoodImg, VegMark, rupee } from "./bits";
 
 /** One-tap ordering for the demo: pick a dish, order, watch the batch count rise by one. */
 export function QuickOrder({ windowId, className }: { windowId: string; className?: string }) {
@@ -30,7 +30,7 @@ export function QuickOrder({ windowId, className }: { windowId: string; classNam
     if (r.ok && r.value) void navigate({ to: "/orders/$orderId", params: { orderId: r.value.id }, search: { placed: true } });
   };
   return (
-    <section className={cn("card-surface p-4 sm:p-5", className)} aria-label="Quick order">
+    <section id="quick-order" className={cn("card-surface scroll-mt-20 p-4 sm:p-5", className)} aria-label="Quick order">
       <div className="mb-1 flex flex-wrap items-center gap-2"><Zap className="size-5 text-primary" aria-hidden /><h2 className="text-lg font-extrabold">Order for {v.window.name}</h2><DemoTag>One tap · no payment</DemoTag></div>
       <p className="mb-3 text-sm text-muted-foreground">Order for the <b>{v.window.name}</b> window. Your order joins the batch — {v.count} of {v.target ?? "—"} students have ordered so far.</p>
       {!v.canOrder ? (
@@ -40,9 +40,9 @@ export function QuickOrder({ windowId, className }: { windowId: string; classNam
           <div className="mb-3 grid gap-2 sm:grid-cols-2">
             {dishes.map(({ r, m }) => (
               <button key={m.id} type="button" aria-pressed={chosen?.m.id === m.id} onClick={() => setPick(m.id)}
-                className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-3 text-left text-sm", chosen?.m.id === m.id ? "border-primary bg-primary-soft" : "bg-card hover:border-primary/50")}>
-                <VegMark veg={m.veg} />
-                <span className="min-w-0"><b className="block truncate">{m.name}</b><span className="block truncate text-xs text-muted-foreground">{r.name.replace(" (demo)", "")}</span></span>
+                className={cn("grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border p-2.5 text-left text-sm", chosen?.m.id === m.id ? "border-primary bg-primary-soft" : "bg-card hover:border-primary/50")}>
+                <FoodImg src={r.image} alt="" className="size-12 rounded-lg object-cover" />
+                <span className="min-w-0"><b className="flex items-center gap-1.5"><VegMark veg={m.veg} /><span className="truncate">{m.name}</span></b><span className="block truncate text-xs text-muted-foreground">{r.name.replace(" (demo)", "")}</span></span>
                 <b className="tabular-nums">{rupee(m.price)}</b>
               </button>
             ))}
@@ -55,7 +55,7 @@ export function QuickOrder({ windowId, className }: { windowId: string; classNam
             </div>
             <Button onClick={place} className="min-h-12 flex-1 rounded-2xl text-base font-bold sm:flex-none sm:px-8"><Zap />Order now · {rupee(total)}</Button>
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">Includes {rupee(FEE_DELIVERY)} campus delivery + {rupee(FEE_PLATFORM)} platform fee. Prefer a different restaurant? Browse the full menu below or in Food.</p>
+          <p className="mt-2 text-[11px] text-muted-foreground">Includes {rupee(FEE_DELIVERY)} campus delivery + {rupee(FEE_PLATFORM)} platform fee. Prefer a different restaurant? Browse the full menu below, or <Link to="/assistant" className="font-semibold text-primary">ask Swiggy</Link>.</p>
         </>
       )}
     </section>

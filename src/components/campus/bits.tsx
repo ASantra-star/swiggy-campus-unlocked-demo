@@ -76,3 +76,25 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 }
 
 export const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+/** Food photo from /img/*.jpg, falling back to the bundled illustration if the photo is missing. */
+export function FoodImg({ src, alt, className, ...rest }: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
+  const fallback = src.replace(/\.jpe?g$/i, ".svg");
+  const swap = (el: HTMLImageElement) => {
+    if (fallback !== src && !el.src.endsWith(fallback)) el.src = fallback;
+  };
+  return (
+    <img
+      ref={(el) => {
+        // The photo may already have failed before hydration attached onError.
+        if (el && el.complete && el.naturalWidth === 0) swap(el);
+      }}
+      src={src}
+      alt={alt ?? ""}
+      className={className}
+      loading="lazy"
+      onError={(e) => swap(e.currentTarget)}
+      {...rest}
+    />
+  );
+}

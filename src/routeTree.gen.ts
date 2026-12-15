@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as CampusdropRouteImport } from './routes/campusdrop'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CravesignalRouteImport } from './routes/cravesignal'
@@ -18,6 +19,7 @@ import { Route as DineoutRouteImport } from './routes/dineout'
 import { Route as FoodRouteImport } from './routes/food'
 import { Route as InstamartRouteImport } from './routes/instamart'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
+import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as MessmateRouteImport } from './routes/messmate'
 import { Route as OpsRouteImport } from './routes/ops'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
@@ -33,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CampusdropRoute = CampusdropRouteImport.update({
@@ -70,6 +77,11 @@ const IntelligenceRoute = IntelligenceRouteImport.update({
   path: '/intelligence',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KitchenRoute = KitchenRouteImport.update({
+  id: '/kitchen',
+  path: '/kitchen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MessmateRoute = MessmateRouteImport.update({
   id: '/messmate',
   path: '/messmate',
@@ -104,6 +116,7 @@ const UnlockWindowIdRoute = UnlockWindowIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/assistant': typeof AssistantRoute
   '/campusdrop': typeof CampusdropRoute
   '/cart': typeof CartRoute
   '/cravesignal': typeof CravesignalRoute
@@ -111,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/food': typeof FoodRoute
   '/instamart': typeof InstamartRoute
   '/intelligence': typeof IntelligenceRoute
+  '/kitchen': typeof KitchenRoute
   '/messmate': typeof MessmateRoute
   '/ops': typeof OpsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
@@ -121,6 +135,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/assistant': typeof AssistantRoute
   '/campusdrop': typeof CampusdropRoute
   '/cart': typeof CartRoute
   '/cravesignal': typeof CravesignalRoute
@@ -128,6 +143,7 @@ export interface FileRoutesByTo {
   '/food': typeof FoodRoute
   '/instamart': typeof InstamartRoute
   '/intelligence': typeof IntelligenceRoute
+  '/kitchen': typeof KitchenRoute
   '/messmate': typeof MessmateRoute
   '/ops': typeof OpsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
@@ -139,6 +155,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/assistant': typeof AssistantRoute
   '/campusdrop': typeof CampusdropRoute
   '/cart': typeof CartRoute
   '/cravesignal': typeof CravesignalRoute
@@ -146,6 +163,7 @@ export interface FileRoutesById {
   '/food': typeof FoodRoute
   '/instamart': typeof InstamartRoute
   '/intelligence': typeof IntelligenceRoute
+  '/kitchen': typeof KitchenRoute
   '/messmate': typeof MessmateRoute
   '/ops': typeof OpsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
@@ -158,6 +176,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/assistant'
     | '/campusdrop'
     | '/cart'
     | '/cravesignal'
@@ -165,6 +184,7 @@ export interface FileRouteTypes {
     | '/food'
     | '/instamart'
     | '/intelligence'
+    | '/kitchen'
     | '/messmate'
     | '/ops'
     | '/orders/$orderId'
@@ -175,6 +195,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/assistant'
     | '/campusdrop'
     | '/cart'
     | '/cravesignal'
@@ -182,6 +203,7 @@ export interface FileRouteTypes {
     | '/food'
     | '/instamart'
     | '/intelligence'
+    | '/kitchen'
     | '/messmate'
     | '/ops'
     | '/orders/$orderId'
@@ -192,6 +214,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/assistant'
     | '/campusdrop'
     | '/cart'
     | '/cravesignal'
@@ -199,6 +222,7 @@ export interface FileRouteTypes {
     | '/food'
     | '/instamart'
     | '/intelligence'
+    | '/kitchen'
     | '/messmate'
     | '/ops'
     | '/orders/$orderId'
@@ -210,6 +234,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  AssistantRoute: typeof AssistantRoute
   CampusdropRoute: typeof CampusdropRoute
   CartRoute: typeof CartRoute
   CravesignalRoute: typeof CravesignalRoute
@@ -217,6 +242,7 @@ export interface RootRouteChildren {
   FoodRoute: typeof FoodRoute
   InstamartRoute: typeof InstamartRoute
   IntelligenceRoute: typeof IntelligenceRoute
+  KitchenRoute: typeof KitchenRoute
   MessmateRoute: typeof MessmateRoute
   OpsRoute: typeof OpsRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
@@ -239,6 +265,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/campusdrop': {
@@ -290,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntelligenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kitchen': {
+      id: '/kitchen'
+      path: '/kitchen'
+      fullPath: '/kitchen'
+      preLoaderRoute: typeof KitchenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/messmate': {
       id: '/messmate'
       path: '/messmate'
@@ -338,6 +378,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  AssistantRoute: AssistantRoute,
   CampusdropRoute: CampusdropRoute,
   CartRoute: CartRoute,
   CravesignalRoute: CravesignalRoute,
@@ -345,6 +386,7 @@ const rootRouteChildren: RootRouteChildren = {
   FoodRoute: FoodRoute,
   InstamartRoute: InstamartRoute,
   IntelligenceRoute: IntelligenceRoute,
+  KitchenRoute: KitchenRoute,
   MessmateRoute: MessmateRoute,
   OpsRoute: OpsRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,

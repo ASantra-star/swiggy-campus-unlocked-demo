@@ -1,8 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, PartyPopper, Users } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { z } from "zod";
 import { BatchTracker } from "@/components/campus/BatchTracker";
 import { DemoTag, PageHeader, rupee } from "@/components/campus/bits";
+import { ImpactCard } from "@/components/campus/WindowExtras";
+import { DeliveryMap } from "@/components/campus/DeliveryMap";
 import { McpActivity } from "@/components/campus/McpActivity";
 import { OrderTimeline } from "@/components/campus/OrderTimeline";
 import { Button } from "@/components/ui/button";
@@ -69,6 +73,26 @@ function NextStep({ orderId }: { orderId: string }) {
   );
 }
 
+function RateOrder() {
+  const [stars, setStars] = useState(0);
+  const [tags, setTags] = useState<string[]>([]);
+  const [sent, setSent] = useState(false);
+  const TAGS = ["On time", "Hot & fresh", "Easy pickup", "Good value"];
+  if (sent) return <section className="card-surface p-4 text-sm sm:p-5"><b>Thanks for rating your order.</b> Feedback helps decide which windows and kitchens run next.</section>;
+  return (
+    <section className="card-surface p-4 sm:p-5" aria-label="Rate your order">
+      <h2 className="mb-1 text-lg font-extrabold">How was your order?</h2>
+      <div className="mb-3 flex gap-1" role="radiogroup" aria-label="Rating">
+        {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => setStars(n)} className={`grid size-11 place-items-center rounded-lg text-2xl ${n <= stars ? "text-primary" : "text-muted-foreground/40"}`}>★</button>)}
+      </div>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {TAGS.map((t) => <button key={t} type="button" aria-pressed={tags.includes(t)} onClick={() => setTags((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]))} className={`min-h-9 rounded-full border px-3 text-xs font-semibold ${tags.includes(t) ? "border-primary bg-primary-soft text-primary" : "bg-card"}`}>{t}</button>)}
+      </div>
+      <Button disabled={stars === 0} className="min-h-11" onClick={() => { setSent(true); toast.success("Thanks for your feedback."); }}>Submit</Button>
+    </section>
+  );
+}
+
 function OrderPage() {
   const { orderId } = Route.useParams();
   const { placed } = Route.useSearch();
@@ -92,6 +116,8 @@ function OrderPage() {
       )}
       <PageHeader eyebrow={<Link to="/orders">← Orders</Link>} title={o.id}>{RESTAURANTS.find((r) => r.id === o.restaurantId)?.name} · {w?.name} window · {w?.timeLabel}</PageHeader>
       <NextStep orderId={o.id} />
+      {o.status === "confirmed" && <DeliveryMap windowId={o.windowId} />}
+      {o.collected && <RateOrder />}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <section className="card-surface p-5">
@@ -113,6 +139,7 @@ function OrderPage() {
             </div>
           </section>
           <BatchTracker windowId={o.windowId} />
+          <ImpactCard windowId={o.windowId} />
         </div>
       </div>
     </div>

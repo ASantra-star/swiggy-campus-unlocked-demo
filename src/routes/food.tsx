@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Star } from "lucide-react";
 import { z } from "zod";
-import { DemoTag, PageHeader, VegMark, rupee } from "@/components/campus/bits";
+import { DemoTag, FoodImg, PageHeader, VegMark, rupee } from "@/components/campus/bits";
 import { Input } from "@/components/ui/input";
 import { pageHead } from "@/lib/campus/head";
 import { CATEGORIES, RESTAURANTS } from "@/lib/campus/seed";
@@ -58,7 +58,7 @@ function Food() {
             const w = windowFor(r.id);
             return (
               <Link key={r.id} to="/unlock/$windowId" params={{ windowId: w?.id ?? "evening" }} search={{ r: r.id }} className="card-surface overflow-hidden hover:border-primary">
-                <img src={r.image} alt={`${r.name} food`} loading="lazy" className="aspect-[4/3] w-full object-cover" width={600} height={450} />
+                <FoodImg src={r.image} alt={`${r.name} food`} className="aspect-[4/3] w-full object-cover" width={600} height={450} />
                 <div className="p-4">
                   <div className="font-extrabold">{r.name}</div>
                   <div className="text-sm text-muted-foreground">{r.cuisine}</div>

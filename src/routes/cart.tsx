@@ -35,8 +35,8 @@ function Cart() {
       <div>
         <PageHeader title="Your cart" />
         <div className="card-surface p-10 text-center">
-          <p className="mb-4 text-muted-foreground">Your cart is empty. Items in a cart never count towards a batch.</p>
-          <Button asChild className="min-h-11"><Link to="/unlock">Browse delivery windows</Link></Button>
+          <p className="mb-4 text-muted-foreground">Your cart is empty. Items only count towards a batch once you place the order.</p>
+          <Button asChild className="min-h-11"><Link to="/unlock/$windowId" params={{ windowId: state.cartWindowId }}>Order for {state.windows.find((w) => w.id === state.cartWindowId)?.name ?? "a window"}</Link></Button>
         </div>
       </div>
     );
