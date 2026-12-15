@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import {
-  Brain, ChefHat, Home, Lightbulb, LayoutGrid, MapPin, Package, Receipt, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, User, UtensilsCrossed, Unlock, Wine,
+  Brain, Home, Lightbulb, LayoutGrid, MapPin, Package, Receipt, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, User, UtensilsCrossed, Unlock, Wine,
 } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cartTotals } from "@/lib/campus/ops";
@@ -9,7 +9,7 @@ import { useCampus } from "@/lib/campus/store";
 import { cn } from "@/lib/utils";
 import { BatchTracker } from "./BatchTracker";
 
-type To = "/" | "/food" | "/instamart" | "/dineout" | "/unlock" | "/messmate" | "/cravesignal" | "/intelligence" | "/campusdrop" | "/orders" | "/account" | "/demo" | "/cart";
+type To = "/" | "/food" | "/instamart" | "/dineout" | "/unlock" | "/messmate" | "/cravesignal" | "/intelligence" | "/campusdrop" | "/orders" | "/account" | "/ops" | "/cart";
 export const NAV: { to: To; label: string; icon: typeof Home; group: "swiggy" | "campus" | "me" }[] = [
   { to: "/", label: "Home", icon: Home, group: "swiggy" },
   { to: "/food", label: "Food", icon: UtensilsCrossed, group: "swiggy" },
@@ -27,11 +27,10 @@ export const NAV: { to: To; label: string; icon: typeof Home; group: "swiggy" | 
 function Logo() {
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Swiggy Campus Unlock home">
-      <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground"><ChefHat className="size-5" aria-hidden /></span>
-      <span className="hidden leading-tight sm:block">
-        <span className="block text-sm font-black text-primary">Swiggy</span>
-        <span className="block text-xs font-bold">Campus Unlock</span>
-      </span>
+      <img src="/swiggy-icon.png" alt="Swiggy" className="size-9 rounded-lg mix-blend-multiply sm:hidden" />
+      <img src="/swiggy-logo.png" alt="Swiggy" className="hidden h-9 w-auto mix-blend-multiply sm:block" />
+      <span className="hidden h-6 w-px bg-border sm:block" aria-hidden />
+      <span className="hidden text-xs font-bold leading-tight sm:block">Campus<br />Unlock</span>
     </Link>
   );
 }
@@ -59,20 +58,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { state } = useCampus();
   const count = cartTotals(state).count;
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const showFloatTracker = !path.startsWith("/unlock") && !path.startsWith("/demo") && path !== "/";
+  const showFloatTracker = !path.startsWith("/unlock") && !path.startsWith("/ops") && path !== "/";
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-3 sm:gap-3 sm:px-5">
           <Logo />
-          <div className="flex min-w-0 items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold" title="Campus selector (demo: one campus)">
+          <div className="flex min-w-0 items-center gap-1 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold" title="Campus">
             <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden />
             <span className="truncate">XLRI Delhi-NCR</span>
           </div>
-          <span className="hidden rounded-full bg-foreground px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-background md:inline">Demo mode</span>
+          {state.showLabels && <span className="hidden rounded-full bg-foreground px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-background md:inline">Demo mode</span>}
           <div className="ml-auto flex items-center gap-1.5">
-            <Link to="/demo" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary/40 px-3 text-xs font-bold text-accent-foreground hover:bg-accent">
-              <SlidersHorizontal className="size-4" aria-hidden /><span className="hidden sm:inline">Demo Controls</span><span className="sm:hidden">Demo</span>
+            <Link to="/ops" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary/40 px-3 text-xs font-bold text-accent-foreground hover:bg-accent">
+              <SlidersHorizontal className="size-4" aria-hidden /><span className="hidden lg:inline">Operations</span><span className="sr-only lg:hidden">Operations</span>
             </Link>
             <Link to="/cart" className="relative grid size-10 place-items-center rounded-full bg-primary text-primary-foreground" aria-label={`Cart, ${count} items`}>
               <ShoppingCart className="size-5" aria-hidden />
@@ -140,7 +139,7 @@ function MoreList() {
 function NavListClosable() {
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-      {[...NAV, { to: "/demo" as const, label: "Demo Controls", icon: SlidersHorizontal, group: "me" as const }].map((n) => (
+      {[...NAV, { to: "/ops" as const, label: "Operations console", icon: SlidersHorizontal, group: "me" as const }].map((n) => (
         <SheetClose asChild key={n.to}>
           <Link to={n.to} className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl bg-muted p-2 text-center text-xs font-semibold">
             <n.icon className="size-5 text-primary" aria-hidden />{n.label}

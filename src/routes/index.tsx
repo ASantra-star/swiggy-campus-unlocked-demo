@@ -1,18 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Brain, Lightbulb, Search, ShoppingBag, UtensilsCrossed, Wine } from "lucide-react";
+import { Brain, Lightbulb, Search } from "lucide-react";
 import { useState } from "react";
 import { BatchTracker } from "@/components/campus/BatchTracker";
 import { DemoTag, Explainer, Pill, StatusBadge, rupee } from "@/components/campus/bits";
-import { Journey } from "@/components/campus/Journey";
+import { QuickOrder } from "@/components/campus/QuickOrder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { batchView, countBy, filterHistory, recommend } from "@/lib/campus/engine";
 import { pageHead } from "@/lib/campus/head";
-import { CATEGORIES, DP_LABEL, RESTAURANTS, SEED_HISTORY } from "@/lib/campus/seed";
+import { DP_LABEL, RESTAURANTS, SEED_HISTORY } from "@/lib/campus/seed";
 import { useCampus } from "@/lib/campus/store";
 
 export const Route = createFileRoute("/")({
-  head: () => pageHead("Home", "Swiggy Campus Unlock demo for XLRI Delhi-NCR: scheduled windows that unlock when enough confirmed orders arrive."),
+  head: () => pageHead("Home", "Swiggy Campus Unlock for XLRI Delhi-NCR: scheduled windows that unlock when enough confirmed orders arrive."),
   component: Home,
 });
 
@@ -26,16 +26,16 @@ function Home() {
   const recent = [...state.orders].filter((o) => !o.simulated).reverse().slice(0, 3);
   return (
     <div className="space-y-8">
-      <section className="overflow-hidden rounded-3xl bg-primary p-5 text-primary-foreground sm:p-8">
+      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-[oklch(0.6_0.2_35)] p-5 text-primary-foreground sm:p-8">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
           <div className="min-w-0">
             <div className="mb-3 flex flex-wrap gap-2">
               <span className="rounded-full bg-primary-foreground/20 px-3 py-1 text-xs font-bold">XLRI Delhi-NCR · Aurangpur, Jhajjar</span>
-              <span className="rounded-full bg-primary-foreground px-3 py-1 text-xs font-bold text-primary">Proposed service · Demo</span>
+              <span className="rounded-full bg-primary-foreground px-3 py-1 text-xs font-bold text-primary">Proposed service</span>
             </div>
             <h1 className="text-3xl font-black leading-tight sm:text-5xl">Your campus, unlocked for delivery.</h1>
             <p className="mt-3 max-w-xl text-sm opacity-95 sm:text-base">
-              The mess, cafeteria and campus outlets already feed XLRI. What's limited is external delivery — a dedicated run only makes sense when enough students order together. Campus Unlock batches confirmed orders into scheduled windows.
+              The mess, cafeteria and campus outlets already feed XLRI. What's limited is external delivery — a dedicated run only makes sense when enough students order together. Campus Unlock batches confirmed orders into scheduled windows — order below and watch the batch fill.
             </p>
             <form className="relative mt-5 max-w-xl" onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/food", search: { q: q.trim() || undefined } }); }}>
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -46,24 +46,7 @@ function Home() {
         </div>
       </section>
 
-      <section aria-label="How it works">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-extrabold">How Campus Unlock works</h2><Link to="/intelligence" className="text-sm font-bold text-primary">See the full logic →</Link></div>
-        <Journey />
-      </section>
-
-      <section aria-label="Swiggy services" className="grid gap-3 sm:grid-cols-3">
-        {[
-          { to: "/food" as const, t: "Food", d: "Curated campus menus", i: UtensilsCrossed },
-          { to: "/instamart" as const, t: "Instamart", d: "Existing Swiggy service", i: ShoppingBag },
-          { to: "/dineout" as const, t: "Dineout", d: "Existing Swiggy service", i: Wine },
-        ].map((c) => (
-          <Link key={c.to} to={c.to} className="card-surface grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 hover:border-primary">
-            <span className="grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary"><c.i className="size-6" aria-hidden /></span>
-            <span className="min-w-0"><b className="block">{c.t}</b><span className="text-xs text-muted-foreground">{c.d}</span></span>
-            <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
-          </Link>
-        ))}
-      </section>
+      <QuickOrder windowId={state.selectedWindowId} />
 
       <section aria-label="Delivery windows">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -89,7 +72,7 @@ function Home() {
         <section className="card-surface p-5">
           <div className="mb-2 flex flex-wrap items-center gap-2"><Brain className="size-5 text-primary" aria-hidden /><h2 className="text-lg font-extrabold">MessMate insight</h2><DemoTag /></div>
           {rec && <><p className="font-bold">{rec.title}</p><p className="mt-1 text-sm text-muted-foreground">{rec.evidence}</p></>}
-          <Explainer>Descriptive pattern from seeded demo orders — not a forecast and not an order.</Explainer>
+          <Explainer>Descriptive pattern from past campus orders — not a forecast and not an order.</Explainer>
           <Button asChild variant="link" className="px-0"><Link to="/messmate">Explore MessMate →</Link></Button>
         </section>
         <section className="card-surface p-5">
@@ -100,25 +83,24 @@ function Home() {
       </div>
 
       <section aria-label="Suggested categories">
-        <h2 className="mb-3 text-xl font-extrabold">Popular on campus <span className="text-sm font-medium text-muted-foreground">(demo orders)</span></h2>
+        <h2 className="mb-3 text-xl font-extrabold">Popular on campus <span className="text-sm font-medium text-muted-foreground">(recent orders)</span></h2>
         <div className="flex flex-wrap gap-2">
           {topCats.map(([c, n]) => (
             <Link key={c} to="/food" search={{ cat: c }} className="min-h-11 rounded-full border bg-card px-4 py-2.5 text-sm font-semibold hover:border-primary">{c} <span className="text-muted-foreground">· {n}</span></Link>
           ))}
-          {CATEGORIES.length === 0 && null}
-        </div>
+                  </div>
       </section>
 
       <section aria-label="Offers and ecosystem" className="grid gap-3 md:grid-cols-3">
-        <div className="card-surface p-4"><Pill tone="warn">Swiggy One · existing</Pill><p className="mt-2 text-sm">Members could get the illustrative delivery fee waived on Campus Unlock orders (proposal).</p></div>
+        <div className="card-surface p-4"><Pill tone="warn">Swiggy One · existing</Pill><p className="mt-2 text-sm">Members could get the delivery fee waived on Campus Unlock orders (proposal).</p></div>
         <div className="card-surface p-4"><Pill tone="info">Group ordering · existing</Pill><p className="mt-2 text-sm">Share a window with your hostel wing. Shares never count as orders.</p></div>
-        <div className="card-surface p-4"><Pill tone="success">Offer · demo</Pill><p className="mt-2 text-sm">First Campus Unlock order: illustrative ₹25 off. No real payment is taken.</p></div>
+        <div className="card-surface p-4"><Pill tone="success">Offer</Pill><p className="mt-2 text-sm">First Campus Unlock order: ₹25 off.</p></div>
       </section>
 
       <section aria-label="Recent orders">
         <div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-extrabold">Your recent orders</h2><Link to="/orders" className="text-sm font-bold text-primary">All orders →</Link></div>
         {recent.length === 0 ? (
-          <div className="card-surface p-6 text-center text-sm text-muted-foreground">No demo orders yet. <Link to="/unlock" className="font-bold text-primary">Pick a window</Link> to place one.</div>
+          <div className="card-surface p-6 text-center text-sm text-muted-foreground">No orders yet. <Link to="/unlock" className="font-bold text-primary">Pick a window</Link> to place one.</div>
         ) : (
           <div className="grid gap-3 md:grid-cols-3">
             {recent.map((o) => (

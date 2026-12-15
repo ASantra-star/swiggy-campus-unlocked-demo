@@ -20,6 +20,16 @@ describe("threshold engine", () => {
   });
 });
 
+describe("quick order", () => {
+  it("one-tap order raises the batch by exactly one and gets a batch position", () => {
+    const s0 = seedState();
+    const r = ops.quickOrder(s0, "evening", "ca2", 1, 1_797_000_000_000);
+    expect(r.ok).toBe(true);
+    expect(batchView(r.state, "evening")?.count).toBe(13);
+    expect(ops.batchPosition(r.state, r.value!)).toBe(13);
+  });
+});
+
 describe("eligibility", () => {
   it("counts a placed order and reverses it on cancel", () => {
     let s = seedState();

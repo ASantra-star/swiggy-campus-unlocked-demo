@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CalendarClock, Info, UtensilsCrossed } from "lucide-react";
 import { z } from "zod";
 import { DemoTag, Explainer, PageHeader, Stat, rupee } from "@/components/campus/bits";
-import { BarViz, ChartCard, type Datum } from "@/components/campus/charts";
+import { BarViz, ChartCard, DonutViz, TrendViz, type Datum } from "@/components/campus/charts";
 import { Journey } from "@/components/campus/Journey";
 import { countBy, filterHistory, recommend } from "@/lib/campus/engine";
 import { pageHead } from "@/lib/campus/head";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/messmate")({
     compare: z.boolean().optional(),
     metric: z.string().optional(),
   }),
-  head: () => pageHead("MessMate", "Descriptive demand patterns from seeded demo orders that suggest WHEN a delivery window may be useful."),
+  head: () => pageHead("MessMate", "Descriptive demand patterns from past orders that suggest WHEN a delivery window may be useful."),
   component: MessMate,
 });
 
@@ -80,6 +80,13 @@ function MessMate() {
     return { name: d.label.replace(" snacks", ""), value: rr.length ? Math.round((rr.filter((r) => r.cancelled).length / rr.length) * 100) : 0 };
   });
   const windowData = toIndex(state.windows.map((w) => ({ name: w.name.replace(" cravings", "").replace(" snacks", ""), value: dpc.get(w.daypart) ?? 0 })));
+  const trendRows = filterHistory(all, { ...f, weeks: 8, weekday: f.weekday });
+  const wk = countBy(trendRows, (r) => r.week);
+  const trendData: Datum[] = Array.from({ length: 8 }, (_, i) => { const week = 7 - i; return { name: week === 0 ? "This wk" : `${week}w ago`, value: wk.get(week) ?? 0 }; });
+  const peak = (d: Datum[]) => [...d].sort((a, b) => b.value - a.value)[0];
+  const wdPeak = peak(weekdayData);
+  const dpPeak = peak(dpData);
+  const catPeak = peak(catData);
   const avgBasket = confirmed.length ? Math.round(confirmed.reduce((t, r) => t + r.basket, 0) / confirmed.length) : 0;
   const repeat = confirmed.length ? Math.round((confirmed.filter((r) => r.repeat).length / confirmed.length) * 100) : 0;
   const cancelRate = rows.length ? Math.round((rows.filter((r) => r.cancelled).length / rows.length) * 100) : 0;
@@ -88,7 +95,7 @@ function MessMate() {
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Step 1 · WHEN" title="MessMate demand intelligence" actions={<DemoTag>Seeded demo data — not actual XLRI demand</DemoTag>}>
-        Descriptive patterns in historical demo orders that suggest when a delivery window could be worth testing. Not a forecast, not machine learning, and never counted as orders.
+        Descriptive patterns in historical orders that suggest when a delivery window could be worth testing. Not a forecast, not machine learning, and never counted as orders.
       </PageHeader>
       <Journey active="/messmate" />
       <section className="card-surface grid gap-3 p-4 md:grid-cols-2" aria-label="Filters">
@@ -100,8 +107,8 @@ function MessMate() {
         <Seg label="Compare" value={s.compare ? "on" : "off"} options={[{ v: "off", l: "Off" }, { v: "on", l: "Weekday vs weekend" }]} onChange={(v) => set({ compare: v === "on" ? true : undefined })} />
       </section>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Confirmed demo orders" value={confirmed.length} hint={`${weeks} weeks, filtered`} />
-        <Stat label="Avg demo basket" value={rupee(avgBasket)} />
+        <Stat label="Confirmed orders" value={confirmed.length} hint={`${weeks} weeks, filtered`} />
+        <Stat label="Avg basket" value={rupee(avgBasket)} />
         <Stat label="Repeat-order share" value={`${repeat}%`} />
         <Stat label="Cancellation rate" value={`${cancelRate}%`} />
       </div>
@@ -115,17 +122,18 @@ function MessMate() {
             </li>
           ))}
         </ul>
-        <div className="mt-3"><Explainer>Rules: the daypart with the most confirmed demo orders is suggested for a test window; the leading category is suggested for the menu; cancellation above 12% flags review; fewer than 20 orders means insufficient data. Mess schedule, campus calendar and voluntary feedback are context only — no individual attendance or student records are used.</Explainer></div>
+        <div className="mt-3"><Explainer>Rules: the daypart with the most confirmed orders is suggested for a test window; the leading category is suggested for the menu; cancellation above 12% flags review; fewer than 20 orders means insufficient data. Mess schedule, campus calendar and voluntary feedback are context only — no individual attendance or student records are used.</Explainer></div>
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title={`Weekday demand · ${unit}`}><BarViz data={weekdayData} label={unit} /></ChartCard>
+        <ChartCard title={`Weekday demand · ${unit}`} insight={wdPeak && wdPeak.value > 0 ? `${wdPeak.name} is the busiest day` : undefined}><BarViz data={weekdayData} label={unit} /></ChartCard>
         {s.compare
           ? <ChartCard title="Weekday vs weekend · avg confirmed orders per day" note="Average per day across the date range."><BarViz data={compareData} label="Weekday" label2="Weekend" /></ChartCard>
-          : <ChartCard title={`Time of day (daypart) · ${unit}`}><BarViz data={dpData} label={unit} /></ChartCard>}
-        <ChartCard title={`Popular categories · ${unit}`}><BarViz data={catData} horizontal height={280} label={unit} /></ChartCard>
-        <ChartCard title={`Demand by occasion · ${unit}`}><BarViz data={occData} horizontal height={280} label={unit} /></ChartCard>
+          : <ChartCard title={`Time of day · ${unit}`} insight={dpPeak && dpPeak.value > 0 ? `${dpPeak.name} leads — the first window to test` : undefined}><BarViz data={dpData} label={unit} /></ChartCard>}
+        <ChartCard title={`Popular categories · ${unit}`} insight={catPeak && catPeak.value > 0 ? `${catPeak.name} should lead the menu` : undefined}><BarViz data={catData} horizontal height={300} label={unit} /></ChartCard>
+        <ChartCard title="Share of demand by occasion"><DonutViz data={occData} centerLabel="orders" height={230} /></ChartCard>
+        <ChartCard title="Eight-week order trend" note="Includes the orders placed in this app."><TrendViz data={trendData} /></ChartCard>
         <ChartCard title={`Window-level demand · ${unit}`}><BarViz data={windowData} label={unit} /></ChartCard>
-        <ChartCard title="Cancellation rate by daypart (%)"><BarViz data={cancelData} label="Cancelled %" /></ChartCard>
+        <ChartCard title="Cancellation rate by daypart (%)" insight="Above 12% flags a window for review"><BarViz data={cancelData} label="Cancelled %" unit="%" /></ChartCard>
       </div>
     </div>
   );

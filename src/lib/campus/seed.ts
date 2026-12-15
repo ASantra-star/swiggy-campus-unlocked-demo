@@ -1,9 +1,3 @@
-import snacks from "@/assets/snacks.jpg.asset.json";
-import biryani from "@/assets/biryani.jpg.asset.json";
-import pizza from "@/assets/pizza.jpg.asset.json";
-import chinese from "@/assets/chinese.jpg.asset.json";
-import dessert from "@/assets/dessert.jpg.asset.json";
-import bowl from "@/assets/bowl.jpg.asset.json";
 import type {
   Assumptions,
   CampusState,
@@ -63,10 +57,10 @@ const m = (
 export const RESTAURANTS: Restaurant[] = [
   {
     id: "chai-adda",
-    name: "Chai Adda Express (demo)",
+    name: "Chai Adda Express",
     cuisine: "Street food · Snacks · Beverages",
     rating: 4.3,
-    image: snacks.url,
+    image: "/img/snacks.svg",
     etaLabel: "Batch window",
     primaryCategory: "Snacks",
     menu: [
@@ -80,10 +74,10 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     id: "biryani-baithak",
-    name: "Biryani Baithak (demo)",
+    name: "Biryani Baithak",
     cuisine: "Biryani · Mughlai",
     rating: 4.4,
-    image: biryani.url,
+    image: "/img/biryani.svg",
     etaLabel: "Batch window",
     primaryCategory: "Biryani",
     menu: [
@@ -96,10 +90,10 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     id: "slice-campus",
-    name: "Slice Republic (demo)",
+    name: "Slice Republic",
     cuisine: "Pizza · Fast food",
     rating: 4.1,
-    image: pizza.url,
+    image: "/img/pizza.svg",
     etaLabel: "Batch window",
     primaryCategory: "Pizza",
     menu: [
@@ -112,10 +106,10 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     id: "wok-street",
-    name: "Wok Street (demo)",
+    name: "Wok Street",
     cuisine: "Indo-Chinese",
     rating: 4.0,
-    image: chinese.url,
+    image: "/img/chinese.svg",
     etaLabel: "Batch window",
     primaryCategory: "Chinese",
     menu: [
@@ -128,10 +122,10 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     id: "sweet-truth",
-    name: "Sugar Rush Desserts (demo)",
+    name: "Sugar Rush Desserts",
     cuisine: "Desserts · Bakery",
     rating: 4.5,
-    image: dessert.url,
+    image: "/img/dessert.svg",
     etaLabel: "Batch window",
     primaryCategory: "Desserts",
     menu: [
@@ -142,10 +136,10 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     id: "bowl-co",
-    name: "The Good Bowl (demo)",
+    name: "The Good Bowl",
     cuisine: "Healthy · North Indian",
     rating: 4.2,
-    image: bowl.url,
+    image: "/img/bowl.svg",
     etaLabel: "Batch window",
     primaryCategory: "Healthy",
     menu: [
@@ -265,7 +259,7 @@ export function simulatedOrder(windowId: string, seq: number, createdAt: number)
   };
 }
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 export function seedState(): CampusState {
   return {
     version: STATE_VERSION,
@@ -279,6 +273,8 @@ export function seedState(): CampusState {
     historyAdded: [],
     notifyRequests: [],
     orderSeq: 100,
+    autoplay: true,
+    showLabels: false,
   };
 }
 

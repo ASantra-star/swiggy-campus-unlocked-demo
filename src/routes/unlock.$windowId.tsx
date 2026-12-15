@@ -5,6 +5,7 @@ import { BatchTracker } from "@/components/campus/BatchTracker";
 import { DemoTag, PageHeader, rupee } from "@/components/campus/bits";
 import { MenuBrowser, RestaurantHeader } from "@/components/campus/Menu";
 import { DecisionPanel } from "@/components/campus/panels";
+import { QuickOrder } from "@/components/campus/QuickOrder";
 import { Button } from "@/components/ui/button";
 import { batchView } from "@/lib/campus/engine";
 import { pageHead } from "@/lib/campus/head";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/unlock/$windowId")({
     if (!w) throw notFound();
     return { name: w.name };
   },
-  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.name} window` : "Delivery window", "Explore the curated demo menu for this Campus Unlock window and join the batch."),
+  head: ({ loaderData }) => pageHead(loaderData ? `${loaderData.name} window` : "Delivery window", "Explore the curated menu for this Campus Unlock window and join the batch."),
   component: WindowPage,
   notFoundComponent: () => <div className="card-surface p-8 text-center">That window doesn't exist. <Link to="/unlock" className="font-bold text-primary">See all windows</Link></div>,
   errorComponent: () => <div className="card-surface p-8 text-center">This window didn't load. <Link to="/unlock" className="font-bold text-primary">Back to windows</Link></div>,
@@ -49,6 +50,7 @@ function WindowPage() {
         <BatchTracker windowId={windowId} />
         <DecisionPanel windowId={windowId} />
       </div>
+      <QuickOrder windowId={windowId} />
       <section id="menu" className="scroll-mt-20">
         <div className="mb-3 flex flex-wrap items-center gap-2"><h2 className="text-xl font-extrabold">Curated menu for this window</h2><DemoTag>Fictional merchants</DemoTag></div>
         <div className="mb-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Restaurants">

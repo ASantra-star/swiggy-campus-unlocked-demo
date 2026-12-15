@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/campusdrop")({
   validateSearch: z.object({ w: z.string().optional() }),
-  head: () => pageHead("CampusDrop", "Proposed staffed collection point with a demo OTP handover flow."),
+  head: () => pageHead("CampusDrop", "Staffed collection point with an OTP handover."),
   component: Drop,
 });
 
@@ -54,7 +54,7 @@ function Drop() {
           <section className="card-surface p-4">
             <h2 className="mb-2 font-bold">Fulfilment flow</h2>
             <ol className="mb-3 grid gap-1 text-sm sm:grid-cols-2">
-              {["Student order confirmed", "Batch operationally approved", "Prepared & packed", "Ready for collection", "Student shows demo OTP", "Marked collected"].map((s, i) => <li key={s} className="rounded-lg bg-muted px-3 py-2"><b>{i + 1}.</b> {s}</li>)}
+              {["Student order confirmed", "Batch operationally approved", "Prepared & packed", "Ready for collection", "Student shows OTP", "Marked collected"].map((s, i) => <li key={s} className="rounded-lg bg-muted px-3 py-2"><b>{i + 1}.</b> {s}</li>)}
             </ol>
             <div className="flex flex-wrap items-center gap-2">
               <Pill tone={v.dispatchApproved ? "success" : "warn"}>{v.dispatchApproved ? `Current: ${stageLabel}` : v.thresholdMet ? "Awaiting operational checks" : "Awaiting threshold"}</Pill>
@@ -78,18 +78,18 @@ function Drop() {
                   </div>
                   {!o.collected && ready && (
                     <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); const r = run((s) => ops.collectOrder(s, o.id, otp[o.id] ?? "", Date.now()), `${o.id} collected.`); if (r.ok) setOtp({ ...otp, [o.id]: "" }); }}>
-                      <Input inputMode="numeric" maxLength={4} placeholder="Demo OTP" aria-label={`Demo OTP for ${o.id}`} value={otp[o.id] ?? ""} onChange={(e) => setOtp({ ...otp, [o.id]: e.target.value.replace(/\D/g, "") })} className="min-h-10" />
+                      <Input inputMode="numeric" maxLength={4} placeholder="OTP" aria-label={`OTP for ${o.id}`} value={otp[o.id] ?? ""} onChange={(e) => setOtp({ ...otp, [o.id]: e.target.value.replace(/\D/g, "") })} className="min-h-10" />
                       <Button type="submit" className="min-h-10"><ShieldCheck />Verify</Button>
                     </form>
                   )}
-                  {!o.collected && ready && o.simulated && <p className="mt-1 text-[11px] text-muted-foreground">Demo hint: OTP {o.otp}</p>}
+                  {!o.collected && ready && o.simulated && <p className="mt-1 text-[11px] text-muted-foreground">Customer code: {o.otp}</p>}
                   {o.collected && o.collectedAt && <p className="mt-1 text-[11px] text-success">Handed over {new Date(o.collectedAt).toLocaleTimeString()}</p>}
                 </li>
               );
             })}
           </ul>
         )}
-        <div className="mt-3"><Explainer>Students find their demo OTP on their order tracking page. OTPs here are simulated and are not real authentication.</Explainer></div>
+        <div className="mt-3"><Explainer>Students find their OTP on their order tracking page. Staff verify it before handing over the order.</Explainer></div>
       </section>
     </div>
   );

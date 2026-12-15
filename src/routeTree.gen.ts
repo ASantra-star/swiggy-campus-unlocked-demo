@@ -14,12 +14,12 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as CampusdropRouteImport } from './routes/campusdrop'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CravesignalRouteImport } from './routes/cravesignal'
-import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DineoutRouteImport } from './routes/dineout'
 import { Route as FoodRouteImport } from './routes/food'
 import { Route as InstamartRouteImport } from './routes/instamart'
 import { Route as IntelligenceRouteImport } from './routes/intelligence'
 import { Route as MessmateRouteImport } from './routes/messmate'
+import { Route as OpsRouteImport } from './routes/ops'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as UnlockIndexRouteImport } from './routes/unlock.index'
@@ -50,11 +50,6 @@ const CravesignalRoute = CravesignalRouteImport.update({
   path: '/cravesignal',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DemoRoute = DemoRouteImport.update({
-  id: '/demo',
-  path: '/demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DineoutRoute = DineoutRouteImport.update({
   id: '/dineout',
   path: '/dineout',
@@ -78,6 +73,11 @@ const IntelligenceRoute = IntelligenceRouteImport.update({
 const MessmateRoute = MessmateRouteImport.update({
   id: '/messmate',
   path: '/messmate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpsRoute = OpsRouteImport.update({
+  id: '/ops',
+  path: '/ops',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
@@ -107,12 +107,12 @@ export interface FileRoutesByFullPath {
   '/campusdrop': typeof CampusdropRoute
   '/cart': typeof CartRoute
   '/cravesignal': typeof CravesignalRoute
-  '/demo': typeof DemoRoute
   '/dineout': typeof DineoutRoute
   '/food': typeof FoodRoute
   '/instamart': typeof InstamartRoute
   '/intelligence': typeof IntelligenceRoute
   '/messmate': typeof MessmateRoute
+  '/ops': typeof OpsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/unlock/$windowId': typeof UnlockWindowIdRoute
   '/orders/': typeof OrdersIndexRoute
@@ -124,12 +124,12 @@ export interface FileRoutesByTo {
   '/campusdrop': typeof CampusdropRoute
   '/cart': typeof CartRoute
   '/cravesignal': typeof CravesignalRoute
-  '/demo': typeof DemoRoute
   '/dineout': typeof DineoutRoute
   '/food': typeof FoodRoute
   '/instamart': typeof InstamartRoute
   '/intelligence': typeof IntelligenceRoute
   '/messmate': typeof MessmateRoute
+  '/ops': typeof OpsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/unlock/$windowId': typeof UnlockWindowIdRoute
   '/orders': typeof OrdersIndexRoute
@@ -142,12 +142,12 @@ export interface FileRoutesById {
   '/campusdrop': typeof CampusdropRoute
   '/cart': typeof CartRoute
   '/cravesignal': typeof CravesignalRoute
-  '/demo': typeof DemoRoute
   '/dineout': typeof DineoutRoute
   '/food': typeof FoodRoute
   '/instamart': typeof InstamartRoute
   '/intelligence': typeof IntelligenceRoute
   '/messmate': typeof MessmateRoute
+  '/ops': typeof OpsRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/unlock/$windowId': typeof UnlockWindowIdRoute
   '/orders/': typeof OrdersIndexRoute
@@ -161,12 +161,12 @@ export interface FileRouteTypes {
     | '/campusdrop'
     | '/cart'
     | '/cravesignal'
-    | '/demo'
     | '/dineout'
     | '/food'
     | '/instamart'
     | '/intelligence'
     | '/messmate'
+    | '/ops'
     | '/orders/$orderId'
     | '/unlock/$windowId'
     | '/orders/'
@@ -178,12 +178,12 @@ export interface FileRouteTypes {
     | '/campusdrop'
     | '/cart'
     | '/cravesignal'
-    | '/demo'
     | '/dineout'
     | '/food'
     | '/instamart'
     | '/intelligence'
     | '/messmate'
+    | '/ops'
     | '/orders/$orderId'
     | '/unlock/$windowId'
     | '/orders'
@@ -195,12 +195,12 @@ export interface FileRouteTypes {
     | '/campusdrop'
     | '/cart'
     | '/cravesignal'
-    | '/demo'
     | '/dineout'
     | '/food'
     | '/instamart'
     | '/intelligence'
     | '/messmate'
+    | '/ops'
     | '/orders/$orderId'
     | '/unlock/$windowId'
     | '/orders/'
@@ -213,12 +213,12 @@ export interface RootRouteChildren {
   CampusdropRoute: typeof CampusdropRoute
   CartRoute: typeof CartRoute
   CravesignalRoute: typeof CravesignalRoute
-  DemoRoute: typeof DemoRoute
   DineoutRoute: typeof DineoutRoute
   FoodRoute: typeof FoodRoute
   InstamartRoute: typeof InstamartRoute
   IntelligenceRoute: typeof IntelligenceRoute
   MessmateRoute: typeof MessmateRoute
+  OpsRoute: typeof OpsRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
   UnlockWindowIdRoute: typeof UnlockWindowIdRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
@@ -262,13 +262,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CravesignalRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/demo': {
-      id: '/demo'
-      path: '/demo'
-      fullPath: '/demo'
-      preLoaderRoute: typeof DemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/dineout': {
       id: '/dineout'
       path: '/dineout'
@@ -302,6 +295,13 @@ declare module '@tanstack/react-router' {
       path: '/messmate'
       fullPath: '/messmate'
       preLoaderRoute: typeof MessmateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ops': {
+      id: '/ops'
+      path: '/ops'
+      fullPath: '/ops'
+      preLoaderRoute: typeof OpsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/': {
@@ -341,12 +341,12 @@ const rootRouteChildren: RootRouteChildren = {
   CampusdropRoute: CampusdropRoute,
   CartRoute: CartRoute,
   CravesignalRoute: CravesignalRoute,
-  DemoRoute: DemoRoute,
   DineoutRoute: DineoutRoute,
   FoodRoute: FoodRoute,
   InstamartRoute: InstamartRoute,
   IntelligenceRoute: IntelligenceRoute,
   MessmateRoute: MessmateRoute,
+  OpsRoute: OpsRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,
   UnlockWindowIdRoute: UnlockWindowIdRoute,
   OrdersIndexRoute: OrdersIndexRoute,

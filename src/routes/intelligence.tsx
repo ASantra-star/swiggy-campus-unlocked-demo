@@ -32,8 +32,8 @@ function Intel() {
   const Arrow = () => <ArrowDown className="mx-auto size-5 text-primary" aria-hidden />;
   return (
     <div className="mx-auto max-w-3xl space-y-3">
-      <PageHeader eyebrow="Combined view" title="Campus Intelligence" actions={<DemoTag />}>The end-to-end logic, computed live from the shared demo state.</PageHeader>
-      <Step n="1 · MESSMATE — WHEN" t={`${DP_LABEL[when] ?? when} looks strongest`}><p className="text-sm text-muted-foreground">{dp?.[1] ?? 0} confirmed demo orders in the last 4 weeks fall in this daypart — the most of {DAYPARTS.length}.</p><Button asChild variant="link" className="px-0"><Link to="/messmate" search={{ dp: when }}>Open in MessMate →</Link></Button></Step>
+      <PageHeader eyebrow="Combined view" title="Campus Intelligence" actions={<DemoTag />}>The end-to-end logic, computed live from campus orders.</PageHeader>
+      <Step n="1 · MESSMATE — WHEN" t={`${DP_LABEL[when] ?? when} looks strongest`}><p className="text-sm text-muted-foreground">{dp?.[1] ?? 0} confirmed orders in the last 4 weeks fall in this daypart — the most of {DAYPARTS.length}.</p><Button asChild variant="link" className="px-0"><Link to="/messmate" search={{ dp: when }}>Open in MessMate →</Link></Button></Step>
       <Arrow />
       <Step n="2 · CRAVESIGNAL — WHAT" t={`Students want ${what}`}><p className="text-sm text-muted-foreground">{state.crave.category[what] ?? 0} of {state.crave.total} voluntary signals pick {what}.</p><Button asChild variant="link" className="px-0"><Link to="/cravesignal">Add a signal →</Link></Button></Step>
       <Arrow />
@@ -44,9 +44,9 @@ function Intel() {
       <Arrow />
       <Step n="4 · CAMPUS UNLOCK — CONFIRMED DEMAND" t="Only confirmed eligible orders count">{win && <BatchTracker windowId={win.id} />}{win && <Button asChild className="mt-3 min-h-11"><Link to="/unlock/$windowId" params={{ windowId: win.id }}>Order in this window</Link></Button>}</Step>
       <Arrow />
-      <Step n="5 · THRESHOLD ENGINE" t={v?.dispatchApproved ? "Run approved (demo)" : v?.thresholdMet ? "Threshold met — awaiting ops checks" : "Run not yet viable"}><p className="text-sm text-muted-foreground">{v?.explanation}</p><Button asChild variant="link" className="px-0"><Link to="/unlock">See the calculation →</Link></Button></Step>
+      <Step n="5 · THRESHOLD ENGINE" t={v?.dispatchApproved ? "Run approved" : v?.thresholdMet ? "Threshold met — awaiting ops checks" : "Run not yet viable"}><p className="text-sm text-muted-foreground">{v?.explanation}</p><Button asChild variant="link" className="px-0"><Link to="/unlock">See the calculation →</Link></Button></Step>
       <Arrow />
-      <Step n="6 · CAMPUSDROP — COLLECTION" t="Safe, staffed handover (proposed)"><p className="text-sm text-muted-foreground">Orders arrive sealed and labelled; students collect with a demo OTP.</p><Button asChild variant="link" className="px-0"><Link to="/campusdrop">Open CampusDrop →</Link></Button></Step>
+      <Step n="6 · CAMPUSDROP — COLLECTION" t="Safe, staffed handover (proposed)"><p className="text-sm text-muted-foreground">Orders arrive sealed and labelled; students collect with an OTP.</p><Button asChild variant="link" className="px-0"><Link to="/campusdrop">Open CampusDrop →</Link></Button></Step>
     </div>
   );
 }

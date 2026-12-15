@@ -1,4 +1,4 @@
-// Pure state transitions shared by the UI store, Demo Controls and the MCP adapter.
+// Pure state transitions shared by the UI store, Operations console and the MCP adapter.
 import { batchView, cartFees, candidateOrders, computeThreshold, orderStage } from "./engine";
 import { findItem, simulatedOrder, seedState, DEFAULT_ASSUMPTIONS } from "./seed";
 import type { Assumptions, CampusState, Category, DeliveryWindow, Order } from "./types";
@@ -87,7 +87,7 @@ export function cancelOrder(s: CampusState, orderId: string): OpResult {
   const o = s.orders.find((x) => x.id === orderId);
   if (!o) return fail(s, "Order not found.");
   if (o.status !== "confirmed" || o.collected) return fail(s, "This order can no longer be cancelled.");
-  if (orderStage(s, o) >= 4) return fail(s, "Preparation has started, so this demo order cannot be cancelled.");
+  if (orderStage(s, o) >= 4) return fail(s, "Preparation has started, so this order cannot be cancelled.");
   return ok({ ...s, orders: s.orders.map((x) => (x.id === orderId ? { ...x, status: "cancelled" as const } : x)) });
 }
 
@@ -96,7 +96,7 @@ export function collectOrder(s: CampusState, orderId: string, otp: string, now: 
   if (!o) return fail(s, "Order not found.");
   if (o.collected) return fail(s, "Already collected.");
   if (orderStage(s, o) < 7) return fail(s, "This order is not ready for collection yet.");
-  if (otp.trim() !== o.otp) return fail(s, "Demo OTP does not match. Check the code on the student's order.");
+  if (otp.trim() !== o.otp) return fail(s, "OTP does not match. Check the code on the student's order.");
   return ok({ ...s, orders: s.orders.map((x) => (x.id === orderId ? { ...x, collected: true, collectedAt: now } : x)) });
 }
 
@@ -123,7 +123,7 @@ export function simSetCount(s: CampusState, windowId: string, n: number, now: nu
   let seq = s.orderSeq;
   const sims = Array.from({ length: need }, (_, i) => simulatedOrder(windowId, ++seq, now - (need - i) * 1000));
   const st = { ...s, orderSeq: seq, orders: [...others, ...sims] };
-  return real > n ? { state: st, ok: true, error: `${real} real demo orders already count, so the batch cannot go below ${real}.` } : ok(st);
+  return real > n ? { state: st, ok: true, error: `${real} of your orders already count, so the batch cannot go below ${real}.` } : ok(st);
 }
 
 export function simAdd(s: CampusState, windowId: string, k: number, now: number): OpResult {
@@ -201,3 +201,23 @@ export function notifyMe(s: CampusState, windowId: string): OpResult {
 
 export const resetDemo = (): OpResult => ok(seedState());
 export { computeThreshold };
+
+/** One-tap demo order: puts a single dish in a fresh cart for this window and confirms it. */
+export function quickOrder(s: CampusState, windowId: string, itemId: string, qty: number, now: number): OpResult<Order> {
+  const found = findItem(itemId);
+  if (!found) return fail(s, "Item not found.");
+  const base: CampusState = { ...s, cart: [{ itemId, restaurantId: found.restaurant.id, qty: Math.max(1, Math.min(10, qty)) }], cartWindowId: windowId, selectedWindowId: windowId };
+  return placeOrder(base, now);
+}
+
+/** Position of an order within its window's counted batch (1-based), or null if it does not count. */
+export function batchPosition(s: CampusState, order: Order): number | null {
+  const v = batchView(s, order.windowId);
+  if (!v) return null;
+  const idx = candidateOrders(s.orders, order.windowId).slice(0, v.threshold.capacity).findIndex((o) => o.id === order.id);
+  return idx < 0 ? null : idx + 1;
+}
+
+export function setFlags(s: CampusState, patch: Partial<Pick<CampusState, "autoplay" | "showLabels">>): OpResult {
+  return ok({ ...s, ...patch });
+}

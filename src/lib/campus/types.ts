@@ -87,7 +87,7 @@ export interface Order {
   otp: string;
   collected: boolean;
   collectedAt?: number;
-  /** Simulated by Demo Controls rather than placed through checkout. */
+  /** Simulated by Operations console rather than placed through checkout. */
   simulated: boolean;
 }
 
@@ -126,6 +126,10 @@ export interface CampusState {
   historyAdded: HistoryRecord[];
   notifyRequests: string[];
   orderSeq: number;
+  /** Classmates join and the run progresses on their own after you order. */
+  autoplay: boolean;
+  /** Show presenter labels (Demo tags, illustrative notes). Off = looks like a live app. */
+  showLabels: boolean;
 }
 
 export type BatchStatus =

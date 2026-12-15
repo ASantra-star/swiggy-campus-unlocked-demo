@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { batchView } from "./engine";
 import { LocalCampusAdapter } from "./mcp-adapter";
+import * as ops from "./ops";
 import type { OpResult } from "./ops";
 import { seedState, STATE_VERSION } from "./seed";
 import type { CampusState } from "./types";
@@ -63,6 +65,37 @@ export function CampusProvider({ children }: { children: ReactNode }) {
     },
     [commit],
   );
+
+  const tick = useRef(0);
+  // Live simulation: once the student has an active order, classmates keep joining
+  // the batch and an approved run moves through preparation, dispatch and arrival.
+  useEffect(() => {
+    if (!hydrated) return;
+    const id = setInterval(() => {
+      const s = ref.current;
+      if (!s.autoplay) return;
+      tick.current += 1;
+      let next = s;
+      for (const w of s.windows) {
+        const mine = next.orders.some((o) => o.windowId === w.id && !o.simulated && o.status === "confirmed" && !o.collected);
+        if (!mine) continue;
+        const v = batchView(next, w.id);
+        if (!v) continue;
+        if (v.canOrder && !v.thresholdMet) {
+          const k = Math.min(v.remaining ?? 1, Math.random() < 0.3 ? 2 : 1);
+          const r = ops.simAdd(next, w.id, k, Date.now());
+          if (r.ok) next = r.state;
+          if (r.ok && (batchView(next, w.id)?.thresholdMet ?? false)) toast.success(`${w.name} batch unlocked — the run is on.`);
+        } else if (v.dispatchApproved && w.fulfilmentStage < 7 && tick.current % 2 === 0) {
+          const r = ops.advanceFulfilment(next, w.id);
+          if (r.ok) next = r.state;
+          if (r.ok && (batchView(next, w.id)?.window.fulfilmentStage ?? 0) >= 7) toast.success(`Your ${w.name} order is ready for collection at CampusDrop.`);
+        }
+      }
+      if (next !== s) commit(next);
+    }, 1700);
+    return () => clearInterval(id);
+  }, [hydrated, commit]);
 
   const adapter = useMemo(() => new LocalCampusAdapter(() => ref.current, commit), [commit]);
   const value = useMemo(() => ({ state, hydrated, run, adapter }), [state, hydrated, run, adapter]);

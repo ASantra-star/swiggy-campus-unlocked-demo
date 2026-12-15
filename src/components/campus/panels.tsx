@@ -48,7 +48,7 @@ export function DecisionPanel({ windowId }: { windowId: string }) {
   const notified = state.notifyRequests.includes(windowId);
   const share = async () => {
     const url = typeof window !== "undefined" ? `${window.location.origin}/unlock/${windowId}` : "";
-    const text = `Join the ${v.window.name} Campus Unlock batch (demo): ${v.count}/${v.target ?? "?"} orders so far.`;
+    const text = `Join the ${v.window.name} Campus Unlock batch: ${v.count}/${v.target ?? "?"} orders so far.`;
     try {
       if (navigator.share) await navigator.share({ title: "Campus Unlock", text, url });
       else {
@@ -67,7 +67,7 @@ export function DecisionPanel({ windowId }: { windowId: string }) {
         <li className="rounded-xl bg-muted p-3"><b>Orders remaining:</b> {v.remaining ?? "—"}</li>
         <li className="rounded-xl bg-muted p-3"><b>Time left:</b> {v.window.cutoffPassed ? "Cutoff passed" : `until ${v.window.cutoffLabel} cutoff`}</li>
         <li className="rounded-xl bg-muted p-3"><b>Status:</b> <StatusBadge status={v.status} className="ml-1" /></li>
-        <li className="rounded-xl bg-muted p-3 sm:col-span-2"><b>If not unlocked:</b> demo orders are cancelled and refunded in full; nothing is dispatched. You can then join a later window.</li>
+        <li className="rounded-xl bg-muted p-3 sm:col-span-2"><b>If not unlocked:</b> orders are cancelled and refunded in full; nothing is dispatched. You can then join a later window.</li>
         <li className="rounded-xl bg-muted p-3"><b>Can I still order?</b> {v.canOrder ? "Yes" : "No — this window is closed"}</li>
         <li className="rounded-xl bg-muted p-3"><b>Later windows:</b> {later.length ? later.map((w) => w.name).join(", ") : "None open"}</li>
       </ul>
@@ -75,7 +75,7 @@ export function DecisionPanel({ windowId }: { windowId: string }) {
         <Button asChild variant="secondary" className="min-h-11"><a href="#menu"><UtensilsCrossed />View menu</a></Button>
         <Button asChild className="min-h-11" disabled={!v.canOrder}><Link to="/cart"><ShoppingCart />Place order</Link></Button>
         <Button variant="outline" className="min-h-11" onClick={share}><Share2 />Share window</Button>
-        <Button variant="outline" className="min-h-11" disabled={notified} onClick={() => run((s) => ops.notifyMe(s, windowId), "We'll notify you about the next window (demo). This is not an order.")}>
+        <Button variant="outline" className="min-h-11" disabled={notified} onClick={() => run((s) => ops.notifyMe(s, windowId), "We'll notify you about the next window. This is not an order.")}>
           <Bell />{notified ? "Notification set" : "Notify me"}
         </Button>
       </div>
@@ -132,7 +132,7 @@ export function ThresholdPanel({ editable = true }: { editable?: boolean }) {
           <b className={cn("text-xl", !t.feasible && "text-destructive")} data-testid="threshold-value">{t.threshold ?? "—"}</b></div>
       </div>
       <div className="mt-3"><Explainer>{t.reason} Cutoff time, food-safety and staffing are checked separately as operational readiness — reaching the threshold alone never approves dispatch.</Explainer></div>
-      {editable && <Button variant="ghost" className="mt-2" onClick={() => run(ops.resetAssumptions, "Assumptions restored (demo threshold 20).")}>Restore default assumptions</Button>}
+      {editable && <Button variant="ghost" className="mt-2" onClick={() => run(ops.resetAssumptions, "Assumptions restored (threshold 20).")}>Restore default assumptions</Button>}
     </section>
   );
 }

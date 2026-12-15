@@ -16,28 +16,20 @@ import { DEFAULT_ASSUMPTIONS } from "@/lib/campus/seed";
 import { useCampus } from "@/lib/campus/store";
 import type { OpsChecks } from "@/lib/campus/types";
 
-export const Route = createFileRoute("/demo")({
-  head: () => pageHead("Demo Controls", "Presentation-only simulator for the Campus Unlock competition demo."),
-  component: Demo,
+export const Route = createFileRoute("/ops")({
+  head: () => pageHead("Operations console", "Campus operations for Campus Unlock windows, batches and collection."),
+  component: Ops,
 });
 
-const SCRIPT = [
-  { t: "1 · Problem & campus", d: "Home: XLRI Delhi-NCR selected; existing mess/cafeteria acknowledged; delivery runs need enough orders.", to: "/" as const },
-  { t: "2 · MessMate — WHEN", d: "Pick Fri + Evening snacks; read the recommendation and its evidence.", to: "/messmate" as const },
-  { t: "3 · CraveSignal — WHAT", d: "Submit Snacks + Street food for Evening; charts update, batch doesn't.", to: "/cravesignal" as const },
-  { t: "4 · Campus Unlock", d: "Open Evening window, add Vada Pav, place a demo order: count rises.", to: "/unlock" as const },
-  { t: "5 · Threshold", d: "Here: 12→13, 19→20; toggle operational hold to show threshold ≠ dispatch.", to: "/demo" as const },
-  { t: "6 · CampusDrop", d: "Advance stages, enter the OTP from the order page, see Collected.", to: "/campusdrop" as const },
-];
 
 const CHECKS: { k: keyof OpsChecks; l: string }[] = [
   { k: "campusDropStaffed", l: "CampusDrop staffed" },
   { k: "insulatedCratesReady", l: "Insulated crates ready" },
   { k: "merchantsConfirmedPrep", l: "Merchants confirmed prep" },
-  { k: "collectionPermission", l: "Campus collection permission (demo)" },
+  { k: "collectionPermission", l: "Campus collection permission" },
 ];
 
-function Demo() {
+function Ops() {
   const { state, run } = useCampus();
   const id = state.selectedWindowId;
   const v = batchView(state, id);
@@ -47,22 +39,19 @@ function Demo() {
   const isDefault = JSON.stringify(state.assumptions) === JSON.stringify(DEFAULT_ASSUMPTIONS);
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="Presentation only" title="Demo Controls" actions={
+      <PageHeader eyebrow="Campus operations" title="Operations console" actions={
         <AlertDialog>
-          <AlertDialogTrigger asChild><Button variant="destructive" className="min-h-11"><RotateCcw />Reset Demo</Button></AlertDialogTrigger>
+          <AlertDialogTrigger asChild><Button variant="destructive" className="min-h-11"><RotateCcw />Reset data</Button></AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogHeader><AlertDialogTitle>Reset the whole demo?</AlertDialogTitle><AlertDialogDescription>Orders, preferences, windows and assumptions return to the original seeded state.</AlertDialogDescription></AlertDialogHeader>
-            <AlertDialogFooter><AlertDialogCancel>Keep</AlertDialogCancel><AlertDialogAction onClick={() => run(() => ops.resetDemo(), "Demo reset to seeded state.")}>Reset</AlertDialogAction></AlertDialogFooter>
+            <AlertDialogHeader><AlertDialogTitle>Reset all data?</AlertDialogTitle><AlertDialogDescription>Orders, preferences, windows and assumptions return to the original state.</AlertDialogDescription></AlertDialogHeader>
+            <AlertDialogFooter><AlertDialogCancel>Keep</AlertDialogCancel><AlertDialogAction onClick={() => run(() => ops.resetDemo(), "Data reset.")}>Reset</AlertDialogAction></AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
       }>
-        A simulator for the competition presentation — not a Swiggy admin tool. Every control changes the same shared state the student screens use.
+        Every control here changes the same shared state the student screens use.
       </PageHeader>
-      <section className="card-surface p-4">
-        <h2 className="mb-2 font-bold">4–5 minute demo script</h2>
-        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SCRIPT.map((s) => <li key={s.t}><Link to={s.to} className="block h-full rounded-xl bg-muted p-3 text-sm hover:bg-accent"><b className="block">{s.t}</b><span className="text-muted-foreground">{s.d}</span></Link></li>)}
-        </ol>
+      <section className="card-surface grid gap-2 p-4 sm:grid-cols-2" aria-label="Settings">
+        <Row label="Live batch activity (classmates order, run progresses on its own)" checked={state.autoplay} onChange={(b) => run((s) => ops.setFlags(s, { autoplay: b }))} />
       </section>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-bold">Window:</span>
@@ -71,8 +60,8 @@ function Demo() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-4">
           <BatchTracker windowId={id} />
-          <section className="card-surface p-4" aria-label="Order simulator">
-            <div className="mb-2 flex flex-wrap items-center gap-2"><h2 className="font-bold">Order simulator</h2><DemoTag>Simulated orders</DemoTag></div>
+          <section className="card-surface p-4" aria-label="Batch controls">
+            <div className="mb-2 flex flex-wrap items-center gap-2"><h2 className="font-bold">Batch controls</h2><DemoTag>Simulated orders</DemoTag></div>
             {!isDefault && <p className="mb-2 text-xs text-accent-foreground">Assumptions changed: threshold is {v.target ?? "n/a"}, not 20. <button className="font-bold underline" onClick={() => run(ops.resetAssumptions)}>Restore 20</button></p>}
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <Button variant="secondary" className="min-h-11" onClick={() => run((s) => ops.simSetCount(s, id, 12, now()), "Started with 12 confirmed orders.")}>Start with 12</Button>
@@ -83,7 +72,7 @@ function Demo() {
               {[12, 13, 18, 19, 20].map((n) => <Button key={n} variant="outline" className="min-h-11 tabular-nums" onClick={() => run((s) => ops.simSetCount(s, id, n, now()))}>Set {n}/20</Button>)}
             </div>
           </section>
-          <section className="card-surface p-4" aria-label="Scenario simulator">
+          <section className="card-surface p-4" aria-label="Run controls">
             <h2 className="mb-2 font-bold">Scenarios & window status</h2>
             <div className="grid gap-3">
               <Row label="Window open for orders" checked={w.opened} onChange={(b) => run((s) => ops.updateWindow(s, id, { opened: b }))} />
@@ -91,8 +80,8 @@ function Demo() {
               <Row label="Operational hold" checked={w.operationalHold} onChange={(b) => run((s) => ops.updateWindow(s, id, { operationalHold: b }))} />
               {CHECKS.map((c) => <Row key={c.k} label={c.l} checked={w.opsChecks[c.k]} onChange={(b) => run((s) => ops.updateWindow(s, id, { opsChecks: { ...w.opsChecks, [c.k]: b } }))} />)}
               <div className="grid grid-cols-2 gap-2">
-                <Button variant="outline" className="min-h-11" onClick={() => run((s) => ops.simSetCount(s, id, v.threshold.capacity, now()), "Batch filled to capacity.")}>Simulate capacity reached</Button>
-                <Button className="min-h-11" onClick={() => run((s) => ops.simulateCollection(s, id, now()), "One order collected at CampusDrop.")}>Simulate CampusDrop collection</Button>
+                <Button variant="outline" className="min-h-11" onClick={() => run((s) => ops.simSetCount(s, id, v.threshold.capacity, now()), "Batch filled to capacity.")}>Fill to capacity</Button>
+                <Button className="min-h-11" onClick={() => run((s) => ops.simulateCollection(s, id, now()), "One order collected at CampusDrop.")}>Collect next order</Button>
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
                 {(["timeLabel", "cutoffLabel", "dayLabel"] as const).map((k) => (

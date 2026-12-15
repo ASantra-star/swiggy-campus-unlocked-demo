@@ -32,7 +32,7 @@ const Q = {
 type Key = keyof typeof Q;
 
 function toChart(rec: Record<string, number>) {
-  return Object.entries(rec).sort((a, b) => b[1] - a[1]).map(([name, value]) => (value < PRIVACY_MIN ? { name: `${name} (insufficient)`, value: 0 } : { name, value }));
+  return Object.entries(rec).sort((a, b) => b[1] - a[1]).map(([name, value]) => (value < PRIVACY_MIN ? { name: `${name} *`, value: 0 } : { name, value }));
 }
 
 function Crave() {
@@ -84,12 +84,12 @@ function Crave() {
           )}
         </section>
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3"><div className="card-surface p-4"><div className="text-xs text-muted-foreground">Total signals (demo)</div><div className="text-2xl font-extrabold" data-testid="crave-total">{c.total}</div></div><div className="card-surface p-4"><div className="text-xs text-muted-foreground">Suggestions received</div><div className="text-2xl font-extrabold">{c.suggestions}</div></div></div>
+          <div className="grid grid-cols-2 gap-3"><div className="card-surface p-4"><div className="text-xs text-muted-foreground">Total signals</div><div className="text-2xl font-extrabold" data-testid="crave-total">{c.total}</div></div><div className="card-surface p-4"><div className="text-xs text-muted-foreground">Suggestions received</div><div className="text-2xl font-extrabold">{c.suggestions}</div></div></div>
           <section className="card-surface p-4">
             <h2 className="mb-2 font-bold">Menu-curation suggestions</h2>
             <ul className="space-y-2 text-sm">
               <li>• Lead the <b>{topTime}</b> window with <b>{topCat}</b> — the most selected time and category.</li>
-              <li>• Prioritise outreach to merchants like {matchR.slice(0, 2).join(", ") || "local partners"} (fictional demo merchants).</li>
+              <li>• Prioritise outreach to merchants like {matchR.slice(0, 2).join(", ") || "local partners"}.</li>
               {emerging.length > 0 && <li>• Emerging interest: {emerging.join(", ")} — consider a small trial slot.</li>}
             </ul>
             <div className="mt-2"><Explainer>Suggestions guide curation only. They never create orders or unlock a batch.</Explainer></div>
@@ -102,7 +102,7 @@ function Crave() {
         <ChartCard title="Preferred time windows"><BarViz data={toChart(c.timeWindow)} label="Signals" /></ChartCard>
         <ChartCard title="Preferred occasions"><BarViz data={toChart(c.occasion)} horizontal height={240} label="Signals" /></ChartCard>
         <ChartCard title="Veg / non-veg distribution"><BarViz data={toChart(c.diet)} label="Signals" /></ChartCard>
-        <ChartCard title="Dietary requirements" note="Groups under 5 are suppressed for privacy."><BarViz data={toChart(c.dietary)} label="Signals" /></ChartCard>
+        <ChartCard title="Dietary requirements" note="* Groups under 5 are suppressed for privacy."><BarViz data={toChart(c.dietary)} label="Signals" /></ChartCard>
       </div>
     </div>
   );

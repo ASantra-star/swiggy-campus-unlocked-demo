@@ -24,3 +24,9 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Deploying to Vercel
+
+1. Push this folder to a GitHub repo and import it in Vercel (framework preset: Other).
+2. `vercel.json` already sets the install and build commands (`NITRO_PRESET=vercel npm run build`). No environment variables are needed.
+3. Deploy. All state lives in the browser (localStorage), so there is no database to configure.

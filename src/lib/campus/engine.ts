@@ -153,12 +153,12 @@ export function batchView(state: CampusState, windowId: string): BatchView | nul
   } else if (thresholdMet) {
     status = "unlocked";
     explanation = ready
-      ? "Threshold achieved and operational checks pass. Dispatch is approved (demo)."
+      ? "Threshold achieved and operational checks pass. Dispatch is approved."
       : "Threshold achieved. Dispatch still waits for operational checks.";
   } else if (w.cutoffPassed) {
     status = "deadline_missed";
     explanation =
-      "Cutoff passed before the threshold was met. Demo orders would be cancelled and refunded in full; try a later window.";
+      "Cutoff passed before the threshold was met. Orders would be cancelled and refunded in full; try a later window.";
   } else if (target !== null && count >= Math.ceil(target * 0.8)) {
     status = "nearly";
     explanation = `Only ${remaining} more confirmed orders needed.`;
@@ -278,8 +278,8 @@ export function recommend(rows: HistoryRecord[], dpLabels: Record<string, string
     return [
       {
         kind: "insufficient",
-        title: "Insufficient demo data to recommend a window.",
-        evidence: `Only ${confirmed.length} confirmed demo orders match these filters (need at least ${MIN_SAMPLE}).`,
+        title: "Insufficient data to recommend a window.",
+        evidence: `Only ${confirmed.length} confirmed orders match these filters (need at least ${MIN_SAMPLE}).`,
       },
     ];
   }
@@ -291,7 +291,7 @@ export function recommend(rows: HistoryRecord[], dpLabels: Record<string, string
     out.push({
       kind: "window",
       title: `Test a ${dpLabels[top[0]] ?? top[0]} delivery window`,
-      evidence: `${top[1]} of ${confirmed.length} confirmed demo orders (${share}%) fall in ${dpLabels[top[0]] ?? top[0]} for the selected filters.`,
+      evidence: `${top[1]} of ${confirmed.length} confirmed orders (${share}%) fall in ${dpLabels[top[0]] ?? top[0]} for the selected filters.`,
     });
   }
   const byCat = [...countBy(rows, (r) => r.category)].sort((a, b) => b[1] - a[1]);
@@ -300,7 +300,7 @@ export function recommend(rows: HistoryRecord[], dpLabels: Record<string, string
     out.push({
       kind: "menu",
       title: `Feature ${topCat[0]} in the curated menu`,
-      evidence: `${topCat[0]} leads with ${topCat[1]} confirmed demo orders in this selection.`,
+      evidence: `${topCat[0]} leads with ${topCat[1]} confirmed orders in this selection.`,
     });
   }
   const cancelRate = rows.length ? rows.filter((r) => r.cancelled).length / rows.length : 0;

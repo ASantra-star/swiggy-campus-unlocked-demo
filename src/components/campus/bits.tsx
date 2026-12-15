@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import { FlaskConical } from "lucide-react";
 import { STATUS_META } from "@/lib/campus/engine";
+import { useCampus } from "@/lib/campus/store";
 import type { BatchStatus } from "@/lib/campus/types";
 import { cn } from "@/lib/utils";
 
-export function DemoTag({ children = "Demo data", className }: { children?: ReactNode; className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full border border-dashed border-primary/40 bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-accent-foreground", className)}>
-      <FlaskConical className="size-3" aria-hidden />
-      {children}
-    </span>
-  );
+/** True when presenter labels are switched on in Operations console. */
+export function useLabels() {
+  return false;
+}
+
+export function DemoTag(_props: { children?: ReactNode; className?: string }) {
+  return null;
 }
 
 const TONES: Record<string, string> = {

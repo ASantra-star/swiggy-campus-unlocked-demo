@@ -6,7 +6,7 @@ import * as ops from "@/lib/campus/ops";
 import { useCampus } from "@/lib/campus/store";
 import type { Restaurant } from "@/lib/campus/types";
 import { cn } from "@/lib/utils";
-import { DemoTag, VegMark, rupee } from "./bits";
+import { DemoTag, VegMark, rupee, useLabels } from "./bits";
 
 export function QtyControl({ itemId }: { itemId: string }) {
   const { state, run } = useCampus();
@@ -15,7 +15,7 @@ export function QtyControl({ itemId }: { itemId: string }) {
     return (
       <Button size="sm" variant="outline" className="min-h-10 min-w-20 border-primary font-bold text-primary" onClick={() => {
         const other = state.cart.some((l) => l.restaurantId !== itemId && !l.itemId.startsWith(itemId.slice(0, 2)));
-        run((s) => ops.addToCart(s, itemId), other ? "Cart replaced: one restaurant per demo order." : undefined);
+        run((s) => ops.addToCart(s, itemId), other ? "Cart replaced: one restaurant per order." : undefined);
       }} aria-label="Add to cart">ADD</Button>
     );
   return (
@@ -28,6 +28,7 @@ export function QtyControl({ itemId }: { itemId: string }) {
 }
 
 export function RestaurantHeader({ r }: { r: Restaurant }) {
+  const labels = useLabels();
   return (
     <div className="card-surface overflow-hidden sm:flex">
       <img src={r.image} alt={`${r.name} dishes`} className="aspect-[16/9] w-full object-cover sm:aspect-auto sm:w-56" width={448} height={336} />
@@ -38,13 +39,14 @@ export function RestaurantHeader({ r }: { r: Restaurant }) {
           <span className="inline-flex items-center gap-1 rounded-md bg-success px-1.5 py-0.5 text-xs font-bold text-primary-foreground"><Star className="size-3 fill-current" />{r.rating}</span>
           <DemoTag>Demo rating · fictional merchant</DemoTag>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">No merchant has agreed to participate. Prices are illustrative.</p>
+        {labels && <p className="mt-2 text-xs text-muted-foreground">No merchant has agreed to participate. Prices are illustrative.</p>}
       </div>
     </div>
   );
 }
 
 export function MenuBrowser({ r }: { r: Restaurant }) {
+  const labels = useLabels();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const [vegOnly, setVegOnly] = useState(false);
@@ -68,7 +70,7 @@ export function MenuBrowser({ r }: { r: Restaurant }) {
           <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2"><VegMark veg={m.veg} /><span className="font-bold">{m.name}</span></div>
-              <div className="mt-0.5 text-sm font-semibold">{rupee(m.price)} <span className="text-xs font-normal text-muted-foreground">illustrative</span></div>
+              <div className="mt-0.5 text-sm font-semibold">{rupee(m.price)} {labels && <span className="text-xs font-normal text-muted-foreground">illustrative</span>}</div>
               <p className="mt-0.5 text-xs text-muted-foreground">{m.description}</p>
             </div>
             <QtyControl itemId={m.id} />

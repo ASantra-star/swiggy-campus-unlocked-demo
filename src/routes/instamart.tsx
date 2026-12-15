@@ -23,7 +23,7 @@ function Instamart() {
   const cats = ["All", ...new Set(ITEMS.map((i) => i.c))];
   return (
     <div>
-      <PageHeader eyebrow="Existing Swiggy service" title="Instamart" actions={<DemoTag>Illustrative catalogue</DemoTag>}>Instamart is an existing Swiggy service. Its availability at XLRI Delhi-NCR is <b>not verified</b>; this screen is an ecosystem preview. A future Campus Unlock window could include essentials.</PageHeader>
+      <PageHeader eyebrow="Existing Swiggy service" title="Instamart" actions={<DemoTag>Illustrative catalogue</DemoTag>}>Daily essentials from Swiggy Instamart. Availability at XLRI Delhi-NCR may vary; a Campus Unlock window could also carry essentials.</PageHeader>
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">{cats.map((c) => <button key={c} aria-pressed={cat === c} onClick={() => setCat(c)} className={cn("min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold", cat === c ? "border-primary bg-primary text-primary-foreground" : "bg-card")}>{c}</button>)}</div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {ITEMS.filter((i) => cat === "All" || i.c === cat).map((i) => {
@@ -31,8 +31,8 @@ function Instamart() {
           return (
             <div key={i.n} className="card-surface flex flex-col p-3">
               <div className="mb-2 grid aspect-square place-items-center rounded-xl bg-primary-soft text-3xl font-black text-primary">{i.n[0]}</div>
-              <b className="text-sm">{i.n}</b><span className="text-xs text-muted-foreground">{i.c} · {rupee(i.p)} illustrative</span>
-              <Button size="sm" variant={on ? "secondary" : "outline"} className="mt-2 min-h-10" onClick={() => { setList(on ? list.filter((x) => x !== i.n) : [...list, i.n]); toast.message(on ? "Removed from wishlist" : "Added to campus wishlist (demo, not an order)"); }}>{on ? "On wishlist ✓" : "Add to wishlist"}</Button>
+              <b className="text-sm">{i.n}</b><span className="text-xs text-muted-foreground">{i.c} · {rupee(i.p)}</span>
+              <Button size="sm" variant={on ? "secondary" : "outline"} className="mt-2 min-h-10" onClick={() => { setList(on ? list.filter((x) => x !== i.n) : [...list, i.n]); toast.message(on ? "Removed from wishlist" : "Added to campus wishlist (not an order)"); }}>{on ? "On wishlist ✓" : "Add to wishlist"}</Button>
             </div>
           );
         })}

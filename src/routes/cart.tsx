@@ -3,6 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { BatchTracker } from "@/components/campus/BatchTracker";
 import { DemoTag, Explainer, PageHeader, StatusBadge, VegMark, rupee } from "@/components/campus/bits";
+import { McpCartActivity } from "@/components/campus/McpActivity";
 import { QtyControl } from "@/components/campus/Menu";
 import { Button } from "@/components/ui/button";
 import { batchView, FEE_DELIVERY, FEE_PLATFORM } from "@/lib/campus/engine";
@@ -12,7 +13,7 @@ import { useCampus } from "@/lib/campus/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cart")({
-  head: () => pageHead("Cart & checkout", "Simulated checkout for a Campus Unlock window. No real payment is taken."),
+  head: () => pageHead("Cart & checkout", "Checkout for a Campus Unlock window."),
   component: Cart,
 });
 
@@ -42,7 +43,7 @@ function Cart() {
   return (
     <div className="grid gap-5 pb-24 lg:grid-cols-[minmax(0,1fr)_380px] lg:pb-0">
       <div className="space-y-4">
-        <PageHeader title="Cart & demo checkout">From {restaurant?.name}. One restaurant per demo order.</PageHeader>
+        <PageHeader title="Cart & checkout">From {restaurant?.name}. One restaurant per order.</PageHeader>
         <ul className="divide-y rounded-2xl border bg-card">
           {t.lines.map((l) => (
             <li key={l.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4">
@@ -69,6 +70,7 @@ function Cart() {
           </div>
         </section>
         <BatchTracker windowId={state.cartWindowId} />
+        <McpCartActivity />
       </div>
       <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
         <section className="card-surface p-4">
@@ -80,13 +82,13 @@ function Cart() {
             <div className="flex justify-between border-t pt-2 text-base font-extrabold"><dt>Total payable</dt><dd data-testid="cart-total">{rupee(t.total)}</dd></div>
           </dl>
           {v && <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">Batch: <StatusBadge status={v.status} /></div>}
-          <div className="mt-3"><Explainer>Your order counts towards the batch only after the simulated confirmation succeeds. If the batch doesn't unlock by cutoff, the demo order is cancelled with a full refund.</Explainer></div>
+          <div className="mt-3"><Explainer>Your order counts towards the batch once it is confirmed. If the batch doesn't unlock by cutoff, the order is cancelled with a full refund.</Explainer></div>
         </section>
         <div className="fixed inset-x-0 bottom-16 z-40 border-t bg-card p-3 lg:static lg:border-0 lg:bg-transparent lg:p-0">
           <Button onClick={place} disabled={busy || !v?.canOrder} className="min-h-14 w-full rounded-2xl text-base font-bold">
-            <ShieldCheck /> Place Demo Order · {rupee(t.total)}
+            <ShieldCheck /> Place order · {rupee(t.total)}
           </Button>
-          <p className="mt-1 text-center text-[11px] text-muted-foreground">Simulated — no payment gateway, no real order.</p>
+          <p className="mt-1 text-center text-[11px] text-muted-foreground">Pay on collection · Cash or UPI at CampusDrop.</p>
         </div>
       </aside>
     </div>

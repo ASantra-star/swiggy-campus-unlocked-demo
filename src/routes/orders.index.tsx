@@ -10,7 +10,7 @@ import { useCampus } from "@/lib/campus/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/orders/")({
-  head: () => pageHead("Orders", "Demo order history, batch status and CampusDrop collection status."),
+  head: () => pageHead("Orders", "Order history, batch status and CampusDrop collection status."),
   component: Orders,
 });
 
@@ -20,11 +20,11 @@ function Orders() {
   const list = [...state.orders].filter((o) => showSim || !o.simulated).sort((a, b) => b.createdAt - a.createdAt);
   return (
     <div>
-      <PageHeader title="Orders" eyebrow="Order history" actions={<Button variant="outline" className="min-h-11" aria-pressed={showSim} onClick={() => setShowSim(!showSim)}>{showSim ? "Hide" : "Show"} simulated batch orders</Button>}>
-        Your demo orders. Simulated batch orders come from Demo Controls and are labelled.
+      <PageHeader title="Orders" eyebrow="Order history" actions={<Button variant="outline" className="min-h-11" aria-pressed={showSim} onClick={() => setShowSim(!showSim)}>{showSim ? "Hide" : "Show"} classmates' orders</Button>}>
+        Your orders. Classmates' batch orders can be shown with the toggle.
       </PageHeader>
       {list.length === 0 ? (
-        <div className="card-surface p-10 text-center text-muted-foreground">No demo orders yet. <Link to="/unlock" className="font-bold text-primary">Place one</Link>.</div>
+        <div className="card-surface p-10 text-center text-muted-foreground">No orders yet. <Link to="/unlock" className="font-bold text-primary">Place one</Link>.</div>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {list.map((o) => {

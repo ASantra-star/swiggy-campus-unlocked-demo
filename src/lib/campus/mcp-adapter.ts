@@ -16,7 +16,7 @@ export interface CampusUnlockAdapter {
   getBatch(windowId: string): BatchView | null;
   getThreshold(): ThresholdResult;
   listOrders(): Order[];
-  placeDemoOrder(): { ok: boolean; order?: Order; error?: string };
+  placeOrderFromCart(): { ok: boolean; order?: Order; error?: string };
   cancelOrder(orderId: string): { ok: boolean; error?: string };
   collectOrder(orderId: string, otp: string): { ok: boolean; error?: string };
   updateAssumptions(patch: Partial<Assumptions>): { ok: boolean; error?: string };
@@ -24,15 +24,15 @@ export interface CampusUnlockAdapter {
 }
 
 export const MCP_TOOL_CATALOG = [
-  { name: "list_windows", description: "List demo delivery windows with batch progress and status", readOnly: true },
+  { name: "list_windows", description: "List delivery windows with batch progress and status", readOnly: true },
   { name: "get_batch", description: "Get one window's confirmed eligible count, threshold and status", readOnly: true },
   { name: "get_threshold", description: "Show the dynamic threshold calculation", readOnly: true },
-  { name: "list_orders", description: "List demo orders and their status", readOnly: true },
+  { name: "list_orders", description: "List orders and their status", readOnly: true },
   { name: "get_crave_aggregates", description: "Aggregate CraveSignal counts (no individual responses)", readOnly: true },
-  { name: "place_demo_order", description: "Place the current cart as a simulated order", readOnly: false },
-  { name: "cancel_order", description: "Cancel a demo order and reverse its batch contribution", readOnly: false },
-  { name: "collect_order", description: "Mark a demo order collected with its demo OTP", readOnly: false },
-  { name: "update_assumptions", description: "Change illustrative cost assumptions", readOnly: false },
+  { name: "place_order", description: "Place the current cart as an order", readOnly: false },
+  { name: "cancel_order", description: "Cancel an order and reverse its batch contribution", readOnly: false },
+  { name: "collect_order", description: "Mark an order collected with its OTP", readOnly: false },
+  { name: "update_assumptions", description: "Change cost assumptions", readOnly: false },
 ] as const;
 
 export class LocalCampusAdapter implements CampusUnlockAdapter {
@@ -60,7 +60,7 @@ export class LocalCampusAdapter implements CampusUnlockAdapter {
   getCraveAggregates() {
     return this.get().crave;
   }
-  placeDemoOrder() {
+  placeOrderFromCart() {
     const r = this.apply(ops.placeOrder(this.get(), Date.now()));
     return r.ok ? { ok: true, ...(r.value ? { order: r.value } : {}) } : { ok: false, error: r.error ?? "Failed" };
   }

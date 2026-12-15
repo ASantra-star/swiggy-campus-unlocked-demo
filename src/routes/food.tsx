@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/food")({
   validateSearch: z.object({ q: z.string().optional(), cat: z.string().optional() }),
-  head: () => pageHead("Food", "Browse curated demo menus available through Campus Unlock delivery windows."),
+  head: () => pageHead("Food", "Browse curated menus available through Campus Unlock delivery windows."),
   component: Food,
 });
 
@@ -24,7 +24,7 @@ function Food() {
   const windowFor = (rid: string) => state.windows.find((w) => w.opened && w.restaurantIds.includes(rid)) ?? state.windows.find((w) => w.restaurantIds.includes(rid));
   return (
     <div>
-      <PageHeader eyebrow="Food" title="Curated campus menus">At XLRI, food delivery in this demo arrives through scheduled Campus Unlock windows. All merchants below are fictional demo merchants.</PageHeader>
+      <PageHeader eyebrow="Food" title="Curated campus menus">At XLRI, food delivery arrives through scheduled Campus Unlock windows. Menus are curated for each delivery window.</PageHeader>
       <div className="relative mb-3">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input value={q ?? ""} onChange={(e) => void navigate({ to: ".", search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })} placeholder="Search restaurants or dishes" className="min-h-11 pl-9" aria-label="Search restaurants or dishes" />
