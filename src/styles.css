@@ -145,19 +145,3 @@
 html, body { overflow-x: hidden; }
 body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
 @utility card-surface { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); }
-
-/* Delivery map markers (Leaflet divIcons) */
-.sw-pin { width: 30px; height: 30px; border-radius: 999px; background: #fff; border: 3px solid #fc8019; color: #fc8019; font: 800 13px/1 "Plus Jakarta Sans", system-ui, sans-serif; display: grid; place-items: center; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
-.sw-pin-done { background: #1ba672; border-color: #1ba672; color: #fff; }
-.sw-pin-label { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); white-space: nowrap; font: 700 11px/1.2 "Plus Jakarta Sans", system-ui, sans-serif; color: #2b2823; background: rgb(255 255 255 / 0.92); padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
-.sw-hub { width: 20px; height: 20px; border-radius: 999px; background: #fff; border: 4px solid #6b7280; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
-.sw-hub + .sw-pin-label { top: 24px; }
-.sw-drop { width: 40px; height: 40px; border-radius: 999px 999px 999px 4px; transform: rotate(-45deg); background: #fc8019; border: 3px solid #fff; display: grid; place-items: center; box-shadow: 0 3px 8px rgb(0 0 0 / 0.3); }
-.sw-drop span { transform: rotate(45deg); font-size: 17px; }
-.sw-drop-label { top: 48px; color: #b4531b; }
-.sw-rider { position: relative; width: 40px; height: 40px; }
-.sw-rider-dot { position: absolute; inset: 6px; border-radius: 999px; background: #fff; border: 3px solid #fc8019; display: grid; place-items: center; box-shadow: 0 2px 8px rgb(0 0 0 / 0.35); }
-.sw-rider-arrow { transition: transform 0.1s linear; }
-.sw-rider-pulse { position: absolute; inset: 0; border-radius: 999px; background: #fc8019; opacity: 0.25; animation: sw-pulse 1.6s ease-out infinite; }
-@keyframes sw-pulse { 0% { transform: scale(0.6); opacity: 0.45; } 100% { transform: scale(1.6); opacity: 0; } }
-.leaflet-container { font-family: inherit; }

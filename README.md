@@ -33,8 +33,12 @@ npm run dev
 
 ## Food photos
 
-Restaurant cards use `public/img/<name>.jpg` (snacks, biryani, pizza, chinese, dessert, bowl). If a photo is missing, the app falls back to the bundled `<name>.svg` illustration. To restore the original photos, run `sh scripts/download-food-photos.sh`, or save your own JPEGs under those names, then commit and redeploy.
+Restaurant cards use `public/img/<name>.jpg` (snacks, biryani, pizza, chinese, dessert, bowl). If a photo is missing, the app falls back to the bundled `<name>.svg` illustration. To restore the original photos, run `sh scripts/download-food-photos.sh` (macOS/Linux) or `powershell -ExecutionPolicy Bypass -File scripts\download-food-photos.ps1` (Windows), or save your own JPEGs under those names, then commit and redeploy.
 
 ## Delivery map
 
-The live map uses Leaflet with CARTO / OpenStreetMap tiles (internet access needed for the tiles; attribution is shown on the map). The rider's movement is simulated along the route between the pickup points and CampusDrop. Coordinates for XLRI Delhi-NCR are approximate and the pickup points are illustrative.
+The live map is drawn in the app (a canvas road network with streets, a river, parks and buildings), so it needs no map tiles, API keys or internet access. The delivery partner follows the road network (shortest path through each pickup), slows for corners and stops at each pickup. Place names and layout are illustrative, not real geography.
+
+### Photo credits
+
+Unless you add your own `public/img/*.jpg`, restaurant photos load from Wikimedia Commons (Creative Commons licences; the author and licence are on each file page, linked from the Food page footer): Samosa-and-Chatni.jpg, "Hyderabadi_Dum_Biryani".jpg, Eq_it-na_pizza-margherita_sep2005_sml.jpg, Subgum_chow_mein.jpg, Choc-Chip-Cookie.jpg and Good_Food_Display_-_NCI_Visuals_Online.jpg. If a photo fails to load, the app shows the bundled illustration instead.

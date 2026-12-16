@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Brain, Lightbulb, Search } from "lucide-react";
+import { ArrowRight, Brain, Lightbulb, MapPin, Package, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { useState } from "react";
 import { BatchTracker } from "@/components/campus/BatchTracker";
-import { DemoTag, Explainer, Pill, StatusBadge, rupee } from "@/components/campus/bits";
+import { DemoTag, Explainer, FoodImg, Pill, StatusBadge, rupee } from "@/components/campus/bits";
 import { QuickOrder } from "@/components/campus/QuickOrder";
 import { ReorderStrip } from "@/components/campus/ReorderStrip";
 import { Button } from "@/components/ui/button";
@@ -27,27 +27,52 @@ function Home() {
   const recent = [...state.orders].filter((o) => !o.simulated).reverse().slice(0, 3);
   return (
     <div className="space-y-8">
-      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-[oklch(0.6_0.2_35)] p-5 text-primary-foreground sm:p-8">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
-          <div className="min-w-0">
-            <div className="mb-3 flex flex-wrap gap-2">
-              <span className="rounded-full bg-primary-foreground/20 px-3 py-1 text-xs font-bold">XLRI Delhi-NCR · Aurangpur, Jhajjar</span>
-              <span className="rounded-full bg-primary-foreground px-3 py-1 text-xs font-bold text-primary">Proposed service</span>
-            </div>
-            <h1 className="text-3xl font-black leading-tight sm:text-5xl">Your campus, unlocked for delivery.</h1>
-            <p className="mt-3 max-w-xl text-sm opacity-95 sm:text-base">
-              The mess, cafeteria and campus outlets already feed XLRI. What's limited is external delivery — a dedicated run only makes sense when enough students order together. Campus Unlock batches confirmed orders into scheduled windows — order below and watch the batch fill.
-            </p>
-            <form className="relative mt-5 max-w-xl" onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/food", search: { q: q.trim() || undefined } }); }}>
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search biryani, momos, pizza…" aria-label="Search food" className="min-h-12 rounded-2xl border-0 bg-card pl-11 text-foreground" />
-            </form>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-primary">Good food takes a little teamwork</div>
+          <h1 className="text-4xl font-black leading-none tracking-tight sm:text-5xl">Campus Unlock<span className="text-primary">.</span></h1>
+          <p className="mt-2 text-base text-muted-foreground">Restaurant food, unlocked for <b className="text-foreground">XLRI</b>.</p>
+        </div>
+        <Link to="/unlock" className="flex min-h-11 items-center gap-2 rounded-xl border bg-card px-4 text-sm font-semibold hover:border-primary"><MapPin className="size-4 text-primary" aria-hidden />XLRI Delhi-NCR Campus<ArrowRight className="size-4 text-primary" aria-hidden /></Link>
+      </header>
+
+      <section className="relative overflow-hidden rounded-[28px] bg-[#f8eee2]" aria-label="Campus Unlock">
+        <div className="grid min-h-[22rem] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+          <div className="relative z-10 flex flex-col justify-center p-6 sm:p-10">
+            <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-lg bg-card px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-primary shadow-sm"><span className="size-1.5 rounded-full bg-primary" />Your campus, on the menu</span>
+            <h2 className="text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">Your favourites.<br />One campus.<br /><span className="text-primary">Better together.</span></h2>
+            <p className="mt-4 max-w-md text-base text-foreground/80">Order for a shared delivery window.<br />When enough students order, we unlock the run.</p>
+            <Link to="/intelligence" className="mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-bold text-primary">How Campus Unlock works <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
-          <BatchTracker className="text-foreground" />
+          <div className="relative min-h-[16rem] lg:min-h-0">
+            <div className="absolute inset-0 grid grid-cols-5 grid-rows-2 gap-3 p-3 lg:p-0 lg:pl-0">
+              <FoodImg src="/img/biryani.jpg" alt="Biryani" className="col-span-3 row-span-2 size-full rounded-3xl object-cover lg:rounded-l-[48px] lg:rounded-r-none" />
+              <FoodImg src="/img/pizza.jpg" alt="Pizza" className="col-span-2 size-full rounded-3xl object-cover lg:rounded-r-none lg:rounded-bl-none" />
+              <FoodImg src="/img/snacks.jpg" alt="Samosa" className="col-span-2 size-full rounded-3xl object-cover lg:rounded-r-none lg:rounded-tl-none" />
+            </div>
+            <div className="absolute bottom-4 right-4 flex items-center gap-2 rounded-xl bg-card px-3.5 py-2 text-sm font-bold shadow-lg"><Users className="size-4 text-primary" aria-hidden />Shared window. Individual orders.</div>
+          </div>
         </div>
       </section>
 
-      <QuickOrder windowId={state.selectedWindowId} />
+      <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-b pb-6 text-sm text-muted-foreground">
+        <li className="flex items-center gap-2"><MapPin className="size-4 text-primary" aria-hidden />Scheduled campus delivery</li>
+        <li className="flex items-center gap-2"><Package className="size-4 text-primary" aria-hidden />Staffed CampusDrop collection</li>
+        <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" aria-hidden />Pay on collection</li>
+      </ul>
+
+      <form className="relative mx-auto max-w-2xl" onSubmit={(e) => { e.preventDefault(); void navigate({ to: "/food", search: { q: q.trim() || undefined } }); }}>
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search biryani, momos, pizza…" aria-label="Search food" className="min-h-12 rounded-2xl bg-card pl-11" />
+      </form>
+
+      <section aria-label="Recommended window" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-start">
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-primary"><Sparkles className="size-4" aria-hidden />Recommended window</div>
+          <BatchTracker />
+        </div>
+        <QuickOrder windowId={state.selectedWindowId} />
+      </section>
       <ReorderStrip />
 
       <section aria-label="Delivery windows">

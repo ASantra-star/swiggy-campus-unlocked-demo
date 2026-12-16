@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { batchView } from "./engine";
+import { batchView, eligibleOrders, orderStage } from "./engine";
 import { LocalCampusAdapter } from "./mcp-adapter";
 import * as ops from "./ops";
 import type { OpResult } from "./ops";
 import { seedState, STATE_VERSION } from "./seed";
 import type { CampusState } from "./types";
 
+/** How many other students collect automatically once the delivery arrives. */
+const AUTO_COLLECT_MAX = 5;
 const KEY = "swiggy-campus-unlock-demo";
 
 interface Store {
@@ -86,10 +88,22 @@ export function CampusProvider({ children }: { children: ReactNode }) {
           const r = ops.simAdd(next, w.id, k, Date.now());
           if (r.ok) next = r.state;
           if (r.ok && (batchView(next, w.id)?.thresholdMet ?? false)) toast.success(`${w.name} batch unlocked — the run is on.`);
-        } else if (v.dispatchApproved && w.fulfilmentStage < 7 && tick.current % 2 === 0) {
+        } else if (v.dispatchApproved && w.fulfilmentStage < 7 && tick.current % 3 === 0) {
           const r = ops.advanceFulfilment(next, w.id);
           if (r.ok) next = r.state;
           if (r.ok && (batchView(next, w.id)?.window.fulfilmentStage ?? 0) >= 7) toast.success(`Your ${w.name} order is ready for collection at CampusDrop.`);
+        } else if (v.dispatchApproved && w.fulfilmentStage >= 7) {
+          // At CampusDrop a few other students arrive: their OTPs are typed in, then verified.
+          const manifest = () => eligibleOrders(next.orders, w.id, v.threshold.capacity).filter((o) => o.simulated);
+          for (const o of manifest().filter((x) => x.otpFilled && !x.collected)) {
+            const r = ops.collectOrder(next, o.id, o.otp, Date.now());
+            if (r.ok) next = r.state;
+          }
+          const room = AUTO_COLLECT_MAX - manifest().filter((x) => x.collected || x.otpFilled).length;
+          for (const o of manifest().filter((x) => !x.collected && !x.otpFilled && orderStage(next, x) === 7).slice(0, Math.min(room, 2))) {
+            const r = ops.fillOtp(next, o.id);
+            if (r.ok) next = r.state;
+          }
         }
       }
       if (next !== s) commit(next);

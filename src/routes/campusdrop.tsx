@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, PackageCheck, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
@@ -29,13 +29,24 @@ function Drop() {
   const v = batchView(state, windowId);
   const [otp, setOtp] = useState<Record<string, string>>({});
   if (!v) return null;
-  const manifest = eligibleOrders(state.orders, windowId, v.threshold.capacity);
+  const manifest = [...eligibleOrders(state.orders, windowId, v.threshold.capacity)].sort((a, b) => Number(!b.simulated) - Number(!a.simulated));
+  const mine = manifest.filter((o) => !o.simulated);
   const collected = manifest.filter((o) => o.collected).length;
   const stageLabel = TIMELINE[Math.max(3, Math.min(7, v.window.fulfilmentStage))];
   return (
     <div className="space-y-5">
       <PageHeader eyebrow="Step 4 · COLLECTION" title="CampusDrop" actions={<DemoTag>Proposed · demo OTPs</DemoTag>}>A staffed collection point where batched orders are handed over safely.</PageHeader>
       <Journey active="/campusdrop" />
+      {mine.map((o) => (
+        <section key={o.id} className={cn("flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4", o.collected ? "border-success/40 bg-success-soft" : orderStage(state, o) === 7 ? "border-primary/40 bg-primary-soft" : "bg-card")} aria-label={`Your order ${o.id}`}>
+          <div className="min-w-0">
+            <div className="text-[11px] font-black uppercase tracking-wider text-primary">Your order</div>
+            <div className="text-lg font-extrabold">{o.collected ? `${o.id} collected — enjoy your meal` : orderStage(state, o) === 7 ? `${o.id} is ready for collection` : `${o.id} is on its way to CampusDrop`}</div>
+            <p className="text-sm text-muted-foreground">{o.collected ? (o.rating ? "Thanks for rating your order." : "How was it? Your feedback helps decide which windows run next.") : orderStage(state, o) === 7 ? <>Give staff your OTP <b className="tracking-widest text-foreground">{o.otp}</b> and enter it below to collect.</> : "You can collect once the delivery partner arrives and staff mark it ready."}</p>
+          </div>
+          <Button asChild variant={o.collected ? "default" : "outline"} className="min-h-11"><Link to="/orders/$orderId" params={{ orderId: o.id }}>{o.collected && !o.rating ? "Rate your order" : "View order"}</Link></Button>
+        </section>
+      ))}
       <div className="flex flex-wrap gap-2">
         {state.windows.map((x) => <button key={x.id} aria-pressed={x.id === windowId} onClick={() => void navigate({ to: ".", search: { w: x.id }, replace: true })} className={cn("min-h-10 rounded-full border px-4 text-sm font-semibold", x.id === windowId ? "border-primary bg-primary text-primary-foreground" : "bg-card")}>{x.name}</button>)}
       </div>
@@ -73,18 +84,17 @@ function Drop() {
               const st = orderStage(state, o);
               const ready = st === 7;
               return (
-                <li key={o.id} className={cn("rounded-xl border p-3", o.collected && "bg-success-soft")} data-testid={`manifest-${o.id}`}>
+                <li key={o.id} className={cn("rounded-xl border p-3", !o.simulated && !o.collected && "border-primary ring-2 ring-primary/30", o.collected && "bg-success-soft")} data-testid={`manifest-${o.id}`}>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                    <div className="min-w-0"><b className="text-sm">{o.id}</b> {o.simulated && <DemoTag>Sim</DemoTag>}<div className="truncate text-xs text-muted-foreground">{RESTAURANTS.find((r) => r.id === o.restaurantId)?.name} · {o.items.reduce((t, i) => t + i.qty, 0)} items</div></div>
+                    <div className="min-w-0"><b className="text-sm">{o.id}</b> {!o.simulated && <span className="ml-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">You</span>}<div className="truncate text-xs text-muted-foreground">{RESTAURANTS.find((r) => r.id === o.restaurantId)?.name} · {o.items.reduce((t, i) => t + i.qty, 0)} items</div></div>
                     <Pill tone={o.collected ? "success" : ready ? "info" : "muted"}>{o.collected ? "Collected" : ready ? "Ready" : (TIMELINE[st] ?? "")}</Pill>
                   </div>
                   {!o.collected && ready && (
-                    <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); const r = run((s) => ops.collectOrder(s, o.id, otp[o.id] ?? "", Date.now()), `${o.id} collected.`); if (r.ok) setOtp({ ...otp, [o.id]: "" }); }}>
-                      <Input inputMode="numeric" maxLength={4} placeholder="OTP" aria-label={`OTP for ${o.id}`} value={otp[o.id] ?? ""} onChange={(e) => setOtp({ ...otp, [o.id]: e.target.value.replace(/\D/g, "") })} className="min-h-10" />
-                      <Button type="submit" className="min-h-10"><ShieldCheck />Verify</Button>
+                    <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (o.simulated) return; const r = run((s) => ops.collectOrder(s, o.id, otp[o.id] ?? "", Date.now()), `${o.id} collected.`); if (r.ok) setOtp({ ...otp, [o.id]: "" }); }}>
+                      <Input inputMode="numeric" maxLength={4} placeholder="OTP" aria-label={`OTP for ${o.id}`} value={o.otpFilled ? o.otp : otp[o.id] ?? ""} readOnly={Boolean(o.otpFilled)} onChange={(e) => setOtp({ ...otp, [o.id]: e.target.value.replace(/\D/g, "") })} className={cn("min-h-10 tracking-widest", o.otpFilled && "bg-muted font-bold")} />
+                      <Button type="submit" className="min-h-10" disabled={Boolean(o.otpFilled)}><ShieldCheck />{o.otpFilled ? "Verifying…" : "Verify"}</Button>
                     </form>
                   )}
-                  {!o.collected && ready && o.simulated && <p className="mt-1 text-[11px] text-muted-foreground">Customer code: {o.otp}</p>}
                   {o.collected && o.collectedAt && <p className="mt-1 text-[11px] text-success">Handed over {new Date(o.collectedAt).toLocaleTimeString()}</p>}
                 </li>
               );

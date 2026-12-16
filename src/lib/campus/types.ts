@@ -87,6 +87,10 @@ export interface Order {
   otp: string;
   collected: boolean;
   collectedAt?: number;
+  /** The OTP has been typed in at CampusDrop and is being verified. */
+  otpFilled?: boolean;
+  /** Star rating (1-5) given after collection. */
+  rating?: number;
   /** Simulated by Operations console rather than placed through checkout. */
   simulated: boolean;
 }

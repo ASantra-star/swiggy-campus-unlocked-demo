@@ -221,3 +221,18 @@ export function batchPosition(s: CampusState, order: Order): number | null {
 export function setFlags(s: CampusState, patch: Partial<Pick<CampusState, "autoplay" | "showLabels">>): OpResult {
   return ok({ ...s, ...patch });
 }
+
+/** Marks an order's OTP as entered at CampusDrop (verification follows). */
+export function fillOtp(s: CampusState, orderId: string): OpResult {
+  const o = s.orders.find((x) => x.id === orderId);
+  if (!o || o.collected) return fail(s, "Order not available.");
+  return ok({ ...s, orders: s.orders.map((x) => (x.id === orderId ? { ...x, otpFilled: true } : x)) });
+}
+
+export function rateOrder(s: CampusState, orderId: string, stars: number): OpResult {
+  const o = s.orders.find((x) => x.id === orderId);
+  if (!o) return fail(s, "Order not found.");
+  if (!o.collected) return fail(s, "You can rate an order once it is collected.");
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) return fail(s, "Choose 1 to 5 stars.");
+  return ok({ ...s, orders: s.orders.map((x) => (x.id === orderId ? { ...x, rating: stars } : x)) });
+}

@@ -30,6 +30,22 @@ describe("quick order", () => {
   });
 });
 
+describe("collection and rating", () => {
+  it("fills an OTP, collects with it, and only lets collected orders be rated", () => {
+    let s = ops.quickOrder(seedState(), "evening", "ca2", 1, 1_797_000_000_000).state;
+    const o = s.orders.find((x) => !x.simulated)!;
+    expect(ops.rateOrder(s, o.id, 5).ok).toBe(false);
+    s = ops.fillOtp(s, o.id).state;
+    expect(s.orders.find((x) => x.id === o.id)?.otpFilled).toBe(true);
+    s = ops.simSetCount(s, "evening", 20, 1_797_000_000_100).state;
+    s = ops.updateWindow(s, "evening", { fulfilmentStage: 7 }).state;
+    s = ops.collectOrder(s, o.id, o.otp, 1_797_000_001_000).state;
+    expect(s.orders.find((x) => x.id === o.id)?.collected).toBe(true);
+    s = ops.rateOrder(s, o.id, 4).state;
+    expect(s.orders.find((x) => x.id === o.id)?.rating).toBe(4);
+  });
+});
+
 describe("assistant", () => {
   it("finds vegetarian snacks under budget for the evening window", async () => {
     const { assist } = await import("@/lib/campus/assistant");

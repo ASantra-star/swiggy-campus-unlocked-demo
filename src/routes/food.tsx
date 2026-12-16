@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, Star } from "lucide-react";
 import { z } from "zod";
-import { DemoTag, FoodImg, PageHeader, VegMark, rupee } from "@/components/campus/bits";
+import { DemoTag, FoodImg, PageHeader, REMOTE_PHOTOS, VegMark, rupee } from "@/components/campus/bits";
 import { Input } from "@/components/ui/input";
 import { pageHead } from "@/lib/campus/head";
 import { CATEGORIES, RESTAURANTS } from "@/lib/campus/seed";
@@ -69,6 +69,8 @@ function Food() {
           })}
         </div>
       )}
+      <p className="text-[11px] text-muted-foreground">Food photos from Wikimedia Commons under Creative Commons licences:{" "}
+        {Object.values(REMOTE_PHOTOS).map((p, k) => <span key={p.page}>{k > 0 && ", "}<a href={p.page} target="_blank" rel="noreferrer" className="underline">{p.label}</a></span>)}.</p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cartTotals } from "@/lib/campus/ops";
 import { useCampus } from "@/lib/campus/store";
+import { JourneyBar } from "./JourneyBar";
 import { cn } from "@/lib/utils";
 import { BatchTracker } from "./BatchTracker";
 
@@ -58,7 +59,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state } = useCampus();
-  const count = cartTotals(state).count;
+  const cart = cartTotals(state);
+  const count = cart.count;
   const path = useRouterState({ select: (s) => s.location.pathname });
   const showFloatTracker = !path.startsWith("/unlock") && !path.startsWith("/ops") && path !== "/";
   return (
@@ -88,11 +90,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mt-6"><BatchTracker compact /></div>
         </aside>
         <main className="min-w-0 flex-1 px-3 pb-36 pt-5 sm:px-6 lg:pb-12">
-          <div className="mx-auto max-w-6xl">{children}</div>
+          <div className="mx-auto max-w-6xl"><JourneyBar />{children}</div>
         </main>
       </div>
       {showFloatTracker && (
         <div className="fixed inset-x-3 bottom-[4.75rem] z-30 sm:left-auto sm:w-80 lg:hidden"><BatchTracker compact className="shadow-lg" /></div>
+      )}
+      {count > 0 && path !== "/cart" && (
+        <Link to="/cart" className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-xl items-center justify-between rounded-xl bg-[#1b6b3a] px-5 py-3.5 text-white shadow-xl lg:bottom-6" aria-label={`View cart, ${count} items, ${cart.total} rupees`}>
+          <span className="flex items-center gap-3 text-sm font-bold"><ShoppingCart className="size-5" aria-hidden />{count} item{count === 1 ? "" : "s"}<span className="h-4 w-px bg-white/40" aria-hidden />₹{cart.total}</span>
+          <span className="flex items-center gap-1.5 text-sm font-extrabold">View cart →</span>
+        </Link>
       )}
       <MobileNav />
     </div>

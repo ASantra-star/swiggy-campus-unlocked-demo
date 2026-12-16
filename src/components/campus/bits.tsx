@@ -77,11 +77,34 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 
 export const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-/** Food photo from /img/*.jpg, falling back to the bundled illustration if the photo is missing. */
+const COMMONS = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+/** Free-licence photos (Wikimedia Commons) used when no local photo exists in /public/img. */
+export const REMOTE_PHOTOS: Record<string, { url: string; page: string; label: string }> = {
+  snacks: { url: `${COMMONS}Samosa-and-Chatni.jpg?width=800`, page: "https://commons.wikimedia.org/wiki/File:Samosa-and-Chatni.jpg", label: "Samosa and chutney" },
+  biryani: { url: `${COMMONS}%22Hyderabadi_Dum_Biryani%22.jpg?width=800`, page: "https://commons.wikimedia.org/wiki/File:%22Hyderabadi_Dum_Biryani%22.jpg", label: "Hyderabadi dum biryani" },
+  pizza: { url: `${COMMONS}Eq_it-na_pizza-margherita_sep2005_sml.jpg?width=800`, page: "https://commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg", label: "Pizza Margherita" },
+  chinese: { url: `${COMMONS}Subgum_chow_mein.jpg?width=800`, page: "https://commons.wikimedia.org/wiki/File:Subgum_chow_mein.jpg", label: "Chow mein" },
+  dessert: { url: `${COMMONS}Choc-Chip-Cookie.jpg?width=800`, page: "https://commons.wikimedia.org/wiki/File:Choc-Chip-Cookie.jpg", label: "Chocolate chip cookie (Evan-Amos)" },
+  bowl: { url: `${COMMONS}Good_Food_Display_-_NCI_Visuals_Online.jpg?width=800`, page: "https://commons.wikimedia.org/wiki/File:Good_Food_Display_-_NCI_Visuals_Online.jpg", label: "Fresh produce (NCI)" },
+};
+
+/**
+ * Food photo. Order tried: your own /img/<name>.jpg, then a Wikimedia Commons photo,
+ * then the bundled /img/<name>.svg illustration, so an image never shows as broken.
+ */
 export function FoodImg({ src, alt, className, ...rest }: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
-  const fallback = src.replace(/\.jpe?g$/i, ".svg");
+  const name = /\/img\/(\w+)\.jpe?g$/i.exec(src)?.[1];
+  const remote = name ? REMOTE_PHOTOS[name]?.url : undefined;
+  const svg = src.replace(/\.jpe?g$/i, ".svg");
   const swap = (el: HTMLImageElement) => {
-    if (fallback !== src && !el.src.endsWith(fallback)) el.src = fallback;
+    const step = el.getAttribute("data-step") ?? "0";
+    if (step === "0" && remote) {
+      el.setAttribute("data-step", "1");
+      el.src = remote;
+    } else if (step !== "2" && svg !== src) {
+      el.setAttribute("data-step", "2");
+      el.src = svg;
+    }
   };
   return (
     <img
@@ -93,6 +116,7 @@ export function FoodImg({ src, alt, className, ...rest }: React.ImgHTMLAttribute
       alt={alt ?? ""}
       className={className}
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={(e) => swap(e.currentTarget)}
       {...rest}
     />
